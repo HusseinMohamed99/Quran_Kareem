@@ -1,9 +1,9 @@
 name: "moshaf_app"
-version: "1.0.7+15"
+version: "2.0.0+16"
 publish_to: none
 environment:
   sdk: ^3.8.0
-description: A new Flutter project.
+description: "Quran Kareem — تلاوة ودراسة واستماع للقرآن الكريم (Flutter)."
 dependencies:
   audio_service: ^0.18.15
   audioplayers: ^6.0.0
