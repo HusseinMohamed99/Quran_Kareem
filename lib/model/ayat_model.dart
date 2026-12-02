@@ -123,7 +123,9 @@ class Ayahs {
   Ayahs.fromJson(Map<String, dynamic> json) {
     number = json['number'];
     audio = json['audio'];
-    audioSecondary = json['audioSecondary'].cast<String>();
+    audioSecondary = json['audioSecondary'] == null
+        ? null
+        : List<String>.from(json['audioSecondary'] as List);
     text = json['text'];
     numberInSurah = json['numberInSurah'];
     juz = json['juz'];

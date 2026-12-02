@@ -7,6 +7,8 @@ class DioHelper {
     dio = Dio(
       BaseOptions(
         baseUrl: 'https://mp3quran.net/api/v3/',
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 30),
         receiveDataWhenStatusError: true,
       ),
     );
@@ -15,14 +17,10 @@ class DioHelper {
   static Future<Response> getData({
     required String url,
     Map<String, dynamic>? query,
-    String? lang = 'ar',
-    String? token,
-    Map<String, dynamic>? data,
   }) async {
     return await dio.get(
       url,
       queryParameters: query,
-      options: Options(),
     );
   }
 }
