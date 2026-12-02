@@ -27,12 +27,12 @@ class RecitersWidget extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
-          color: const Color.fromRGBO(17, 32, 149, 100),
+          color: ColorsManager.kCardColor,
           borderRadius: const BorderRadius.all(
             Radius.circular(10),
           ),
           border: Border.all(
-            color: ColorsManager.kBlueColor,
+            color: ColorsManager.kGoldColor,
           ),
         ),
         child: Container(

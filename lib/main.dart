@@ -74,16 +74,26 @@ class QuranKareemApp extends StatelessWidget {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             title: 'QURAN KAREEM',
-            theme: ThemeData(
-              scaffoldBackgroundColor: ColorsManager.kBackgroundColor,
-              fontFamily: AppFonts.fontFamily,
-            ),
+            theme: _mushafNightTheme,
+            darkTheme: _mushafNightTheme,
+            themeMode: ThemeMode.dark,
             home: const LayoutPage(),
           ),
         );
       },
     );
   }
+
+  static final ThemeData _mushafNightTheme = ThemeData(
+    brightness: Brightness.dark,
+    colorScheme: const ColorScheme.dark(
+      primary: ColorsManager.kGoldColor,
+      secondary: ColorsManager.kEmeraldColor,
+      surface: ColorsManager.kCardColor,
+    ),
+    scaffoldBackgroundColor: ColorsManager.kBackgroundColor,
+    fontFamily: AppFonts.fontFamily,
+  );
 
   void _setPreferredOrientations() {
     SystemChrome.setPreferredOrientations([

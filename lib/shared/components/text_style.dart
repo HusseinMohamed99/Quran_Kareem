@@ -5,6 +5,7 @@ TextStyle buildTextStyle({
   required double fontSize,
   Color? color,
   FontWeight? fontWeight,
+  double? height,
 }) {
   return TextStyle(
     fontSize: getResponsiveFontSize(
@@ -13,5 +14,6 @@ TextStyle buildTextStyle({
     ),
     fontWeight: fontWeight ?? FontWeight.w600,
     color: color ?? ColorsManager.kWhiteColor,
+    height: height,
   );
 }

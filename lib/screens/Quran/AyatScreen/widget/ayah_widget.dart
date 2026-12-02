@@ -38,12 +38,12 @@ class _AyahWidgetState extends State<AyahWidget> {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w),
           decoration: BoxDecoration(
-            color: const Color.fromRGBO(17, 32, 149, 100),
+            color: ColorsManager.kCardColor,
             borderRadius: const BorderRadius.all(
               Radius.circular(10),
             ),
             border: Border.all(
-              color: ColorsManager.kBlueColor,
+              color: ColorsManager.kGoldColor,
             ),
           ),
           child: Row(
@@ -57,9 +57,9 @@ class _AyahWidgetState extends State<AyahWidget> {
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     colors: [
-                      ColorsManager.kWhiteColor,
-                      ColorsManager.kGreenColor,
-                      ColorsManager.kBlueColor,
+                      ColorsManager.kCreamColor,
+                      ColorsManager.kGoldColor,
+                      ColorsManager.kEmeraldColor,
                     ],
                   ),
                 ),
@@ -101,7 +101,7 @@ class _AyahWidgetState extends State<AyahWidget> {
                   width: 24.w,
                   height: 24.h,
                   colorFilter: const ColorFilter.mode(
-                    ColorsManager.kGreenColor,
+                    ColorsManager.kGoldColor,
                     BlendMode.srcIn,
                   ),
                 ),
@@ -126,7 +126,7 @@ class _AyahWidgetState extends State<AyahWidget> {
           widget.surahs.data!.surah![widget.number].ayahs![widget.index].text ??
               '',
           textAlign: TextAlign.center,
-          style: buildTextStyle(context: context, fontSize: 20),
+          style: buildTextStyle(context: context, fontSize: 22, height: 1.9),
         ),
       ],
     );

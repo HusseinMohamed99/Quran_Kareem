@@ -23,7 +23,7 @@ class BuildGridItem extends StatelessWidget {
             width: context.screenWidth,
             height: context.screenHeight * .18,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(24),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
