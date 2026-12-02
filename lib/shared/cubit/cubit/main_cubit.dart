@@ -19,6 +19,8 @@ class MainCubit extends Cubit<MainState> {
         url: '$surah?language=eng',
       );
       surahModel = SurahModel.fromJson(value.data);
+      filteredSurahIndices =
+          List<int>.generate(surahModel?.suwar?.length ?? 0, (i) => i);
       emit(GetSurahSuccess());
     } catch (error) {
       emit(GetSurahError(error.toString()));
@@ -249,4 +251,43 @@ class MainCubit extends Cubit<MainState> {
       emit(GetRecitersError(error.toString()));
     }
   }
+
+  // --- Surah search (C3) ---
+  String surahQuery = '';
+  List<int> filteredSurahIndices = [];
+
+  void setSurahQuery(String query) {
+    surahQuery = query;
+    filteredSurahIndices = filterSurahIndices(surahModel?.suwar, query);
+    emit(SurahSearchUpdated());
+  }
+
+  void clearSurahQuery() {
+    surahQuery = '';
+    filteredSurahIndices = filterSurahIndices(surahModel?.suwar, '');
+    emit(SurahSearchUpdated());
+  }
+
+  // --- Reciter favorites, in-memory only (C3) ---
+  // Favorites are NOT persisted: no shared_preferences yet (needs approval).
+  final Set<int> favoriteReciterIds = {};
+
+  bool isFavoriteReciter(int? id) =>
+      id != null && favoriteReciterIds.contains(id);
+
+  void toggleFavoriteReciter(int? id) {
+    if (id == null) return;
+    if (favoriteReciterIds.contains(id)) {
+      favoriteReciterIds.remove(id);
+    } else {
+      favoriteReciterIds.add(id);
+    }
+    emit(ReciterFavoriteUpdated());
+  }
+
+  List<Reciters> get favoriteReciters =>
+      recitersModel?.reciters
+          ?.where((reciter) => isFavoriteReciter(reciter.id))
+          .toList() ??
+      [];
 }

@@ -61,6 +61,21 @@ class RecitersWidget extends StatelessWidget {
                   style: buildTextStyle(context: context, fontSize: 16),
                 ),
               ),
+              IconButton(
+                icon: Icon(
+                  mainCubit.isFavoriteReciter(
+                    recitersModel.reciters?[index].id,
+                  )
+                      ? Icons.star
+                      : Icons.star_border,
+                  color: ColorsManager.kGoldColor,
+                ),
+                onPressed: () {
+                  mainCubit.toggleFavoriteReciter(
+                    recitersModel.reciters?[index].id,
+                  );
+                },
+              ),
             ],
           ),
         ),

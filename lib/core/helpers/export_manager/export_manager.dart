@@ -17,6 +17,7 @@ import 'package:moshaf_app/model/video_model.dart';
 import 'package:moshaf_app/shared/Colors/color_manager.dart';
 import 'package:moshaf_app/shared/Network/dio_helper.dart';
 import 'package:moshaf_app/shared/Network/end_points.dart';
+import 'package:moshaf_app/shared/quran_search.dart';
 import 'package:moshaf_app/shared/components/custom_outline.dart';
 import 'package:moshaf_app/shared/components/navigator.dart';
 import 'package:moshaf_app/shared/components/responsive.space.dart';

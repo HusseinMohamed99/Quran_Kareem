@@ -10,31 +10,49 @@ class QuranListView extends StatelessWidget {
     if (state is GetQuranLoading || state is GetSurahLoading) {
       return const AdaptiveIndicator();
     } else {
+      final hasQuery = mainCubit.surahQuery.trim().isNotEmpty;
+      final indices = hasQuery
+          ? mainCubit.filteredSurahIndices
+          : List<int>.generate(
+              mainCubit.surahModel?.suwar?.length ?? 0,
+              (index) => index,
+            );
+      if (hasQuery && indices.isEmpty) {
+        return const Expanded(
+          child: Center(
+            child: Text(
+              'لا توجد سورة مطابقة لبحثك',
+              style: TextStyle(color: ColorsManager.kWhiteColor),
+            ),
+          ),
+        );
+      }
       return Expanded(
         child: ListView.separated(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           physics: const BouncingScrollPhysics(),
           itemBuilder: (context, index) {
+            final number = indices[index];
             return GestureDetector(
               onTap: () {
                 navigateTo(
                   context,
                   AyatScreen(
                     surahs: mainCubit.ayatModel ?? AyatModel(),
-                    number: index,
+                    number: number,
                   ),
                 );
               },
               child: SurahWidget(
                 surahModel: mainCubit.surahModel ?? SurahModel(),
-                number: index,
+                number: number,
                 surahs: mainCubit.ayatModel ?? AyatModel(),
               ),
             );
           },
           separatorBuilder: (context, index) =>
               const Divider(color: ColorsManager.kWhiteColor),
-          itemCount: mainCubit.surahModel?.suwar?.length ?? 0,
+          itemCount: indices.length,
         ),
       );
     }

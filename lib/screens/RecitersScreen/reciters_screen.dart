@@ -1,7 +1,14 @@
 part of './../../core/helpers/export_manager/export_manager.dart';
 
-class RecitersScreen extends StatelessWidget {
+class RecitersScreen extends StatefulWidget {
   const RecitersScreen({super.key});
+
+  @override
+  State<RecitersScreen> createState() => _RecitersScreenState();
+}
+
+class _RecitersScreenState extends State<RecitersScreen> {
+  bool _favoritesOnly = false;
 
   @override
   Widget build(BuildContext context) {
@@ -11,6 +18,9 @@ class RecitersScreen extends StatelessWidget {
         listener: (context, state) {},
         builder: (context, state) {
           MainCubit mainCubit = MainCubit.get(context);
+          final displayedModel = _favoritesOnly
+              ? RecitersModel(reciters: mainCubit.favoriteReciters)
+              : mainCubit.recitersModel ?? RecitersModel();
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: const SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
@@ -30,8 +40,43 @@ class RecitersScreen extends StatelessWidget {
                         height: context.screenHeight * .2,
                       ),
                     ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      child: Row(
+                        children: [
+                          Text(
+                            'المفضلة فقط',
+                            style: buildTextStyle(
+                              context: context,
+                              fontSize: 14,
+                              color: ColorsManager.kGoldColor,
+                            ),
+                          ),
+                          const Spacer(),
+                          Switch(
+                            value: _favoritesOnly,
+                            activeColor: ColorsManager.kGoldColor,
+                            onChanged: (value) {
+                              setState(() => _favoritesOnly = value);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
                     if (state is GetRecitersLoading)
                       const AdaptiveIndicator()
+                    else if (_favoritesOnly &&
+                        displayedModel.reciters!.isEmpty)
+                      const Expanded(
+                        child: Center(
+                          child: Text(
+                            'لا توجد مقرئين في المفضلة بعد',
+                            style: TextStyle(
+                              color: ColorsManager.kWhiteColor,
+                            ),
+                          ),
+                        ),
+                      )
                     else
                       Expanded(
                         flex: 3,
@@ -39,14 +84,12 @@ class RecitersScreen extends StatelessWidget {
                           scrollDirection: Axis.vertical,
                           itemBuilder: (context, index) {
                             return RecitersWidget(
-                              recitersModel:
-                                  mainCubit.recitersModel ?? RecitersModel(),
+                              recitersModel: displayedModel,
                               index: index,
                               mainCubit: mainCubit,
                             );
                           },
-                          itemCount:
-                              mainCubit.recitersModel?.reciters?.length ?? 0,
+                          itemCount: displayedModel.reciters?.length ?? 0,
                           separatorBuilder: (BuildContext context, int index) {
                             return SizedBox(
                               height: 20.h,

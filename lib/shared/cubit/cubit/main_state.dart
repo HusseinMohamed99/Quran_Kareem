@@ -71,3 +71,7 @@ class GetRecitersError extends MainState {
 
   GetRecitersError(this.error);
 }
+
+class SurahSearchUpdated extends MainState {}
+
+class ReciterFavoriteUpdated extends MainState {}
