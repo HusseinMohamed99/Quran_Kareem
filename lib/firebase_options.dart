@@ -51,18 +51,18 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyA8_oilrF2Ytz6QTLRtmb5XYxO2TCVJ3LU',
-    appId: '1:779662642359:android:f87a70112333b144595132',
+    appId: '1:779662642359:android:73ccd29028a7e760595132',
     messagingSenderId: '779662642359',
     projectId: 'qurankareem-7094c',
-    storageBucket: 'qurankareem-7094c.appspot.com',
+    storageBucket: 'qurankareem-7094c.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyD5Q36pjTjgMXncKGsIabqKk6BzMQsJlR8',
-    appId: '1:779662642359:ios:50fe0250d59ad042595132',
+    appId: '1:779662642359:ios:b18a33a84c243ca0595132',
     messagingSenderId: '779662642359',
     projectId: 'qurankareem-7094c',
-    storageBucket: 'qurankareem-7094c.appspot.com',
-    iosBundleId: 'com.example.moshafApp',
+    storageBucket: 'qurankareem-7094c.firebasestorage.app',
+    iosBundleId: 'com.hsmsoftware.qurankareem',
   );
 }
