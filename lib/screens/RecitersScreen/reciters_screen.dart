@@ -13,7 +13,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => MainCubit()..getReciters(),
+      create: (context) => MainCubit()..getReciters()..loadFavoriteReciters(),
       child: BlocConsumer<MainCubit, MainState>(
         listener: (context, state) {},
         builder: (context, state) {

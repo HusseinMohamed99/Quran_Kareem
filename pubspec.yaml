@@ -1,5 +1,5 @@
 name: "moshaf_app"
-version: "2.0.0+16"
+version: "2.0.1+17"
 publish_to: none
 environment:
   sdk: ^3.8.0
@@ -23,6 +23,7 @@ dependencies:
   google_fonts: ^6.1.0
   package_info_plus: ^8.0.3
   share_plus: ^11.0.0
+  shared_preferences: ^2.3.0
   url_launcher: ^6.3.1
   video_player: ^2.7.2
 dev_dependencies:

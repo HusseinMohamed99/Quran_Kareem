@@ -268,14 +268,21 @@ class MainCubit extends Cubit<MainState> {
     emit(SurahSearchUpdated());
   }
 
-  // --- Reciter favorites, in-memory only (C3) ---
-  // Favorites are NOT persisted: no shared_preferences yet (needs approval).
+  // --- Reciter favorites, persisted with shared_preferences (C5) ---
   final Set<int> favoriteReciterIds = {};
+
+  Future<void> loadFavoriteReciters() async {
+    final ids = await FavoritesStore.loadFavoriteReciterIds();
+    favoriteReciterIds
+      ..clear()
+      ..addAll(ids);
+    emit(ReciterFavoriteUpdated());
+  }
 
   bool isFavoriteReciter(int? id) =>
       id != null && favoriteReciterIds.contains(id);
 
-  void toggleFavoriteReciter(int? id) {
+  Future<void> toggleFavoriteReciter(int? id) async {
     if (id == null) return;
     if (favoriteReciterIds.contains(id)) {
       favoriteReciterIds.remove(id);
@@ -283,6 +290,7 @@ class MainCubit extends Cubit<MainState> {
       favoriteReciterIds.add(id);
     }
     emit(ReciterFavoriteUpdated());
+    await FavoritesStore.saveFavoriteReciterIds(favoriteReciterIds);
   }
 
   List<Reciters> get favoriteReciters =>
