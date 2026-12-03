@@ -24,7 +24,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.moshaf_app"
+    namespace = "com.hsmsoftware.qurankareem"
     compileSdk = 35
     ndkVersion = flutter.ndkVersion
 
@@ -47,7 +47,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.Dev.quranKareem"
+        applicationId "com.hsmsoftware.qurankareem"
         minSdk = 23
         targetSdk = 35
         versionCode = flutterVersionCode.toInteger()

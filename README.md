@@ -38,9 +38,11 @@ flutter test
 ## ملاحظات صريحة — اقراها قبل أول build
 
 - **الكود لم يُكومبايل أو يُختبر هنا** — مفيش Flutter SDK في بيئة التطوير دي. أول `flutter pub get` + `flutter run` + `flutter test` عند حسين، ولو الـ build ضرب يبعت نص الـ error زي ما هو.
-- **تغيير الـ package id لسه متأجل:** اسم الباكدج الداخلي `moshaf_app` والـ `applicationId` هو `com.Dev.quranKareem` والـ namespace لسه `com.example.moshaf_app`. تغييرهم محتاج تسجيل تطبيقات Firebase جديدة، فمتسابين كخطوة مستقبلية.
+- **الـ package id الجديد:** `com.hsmsoftware.qurankareem` في كل المنصات (Android applicationId + namespace، و iOS/macOS bundle id، و Linux application id). اسم باكدج Dart (`moshaf_app`) زي ما هو.
+
+- **خطوة Firebase فاضلة بعد تغيير الـ package id:** تسجيل تطبيقات Firebase جديدة بالـ id الجديد وحذف التطبيقات القديمة هيتم عن طريق متصفح حسين كخطوة منفصلة بعد الكوميتات، حسب القاعدة الثابتة (أي تغيير package id = تطبيق Firebase جديد + حذف القديم). ملفات Firebase الحالية (`firebase_options.dart` و `google-services.json` و `GoogleService-Info.plist`) متلمستش في الكوميت ده وهتتجدّد في الخطوة دي. **تحذير:** أول build بعد تغيير الـ package id هيضرب بخطأ `No matching client found for package name 'com.hsmsoftware.qurankareem'` لحد ما خطوة Firebase دي تخلص.
 - الروابط القديمة لريبو `Moshaf_App` و APK نسخة `v1.0.0` اتشالت من الـ README ده.
 
 ## الإصدار
 
-**2.0.1+17** — تحويل كامل على 4 مراحل: أساس (https + Dio موحّد + حراسة null + dispose للمشغلات)، هوية Mushaf Night، فيتشرز البحث والمفضلة والمشاركة، وتنضيف وتوثيق — وبعدها حفظ المفضلة بشكل دائم بـ `shared_preferences`.
+**2.0.1+17** — تحويل كامل على 4 مراحل: أساس (https + Dio موحّد + حراسة null + dispose للمشغلات)، هوية Mushaf Night، فيتشرز البحث والمفضلة والمشاركة، وتنضيف وتوثيق — وبعدها حفظ المفضلة بشكل دائم بـ `shared_preferences`. وبعدها تغيير الـ package id لـ `com.hsmsoftware.qurankareem`.
