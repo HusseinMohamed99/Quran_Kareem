@@ -1,10 +1,10 @@
 # القرآن الكريم — Quran Kareem
 
-A Flutter application for reading, searching, and listening to the Holy Quran, styled with the **Mushaf Noor** Light & Dark design system (`2.1.0+18`).
+A Flutter application for reading, searching, and listening to the Holy Quran, styled with a Light & Dark design system (`2.1.0+18`).
 
 ## Features
 
-- **Mushaf Noor Light & Dark Themes**: Warm parchment & emerald-gold palette in Light mode paired with deep sapphire-gold night reading in Dark mode, switchable across Light / Dark / System.
+- **Light & Dark Themes**: Warm parchment & emerald-gold palette in Light mode paired with deep sapphire-gold night reading in Dark mode, switchable across Light / Dark / System.
 - **Surah & Ayah Reading**: Complete 114-surah index with Arabic/numeric search (supporting Western and Eastern/Persian numerals), in-surah ayah text & number search, adjustable Quran font size, ayah audio playback, ayah sharing, **bookmarks**, and **last-read** tracking.
 - **Audio & Background Playback**: Background audio service with lock-screen & notification controls (`audio_service`) across full surah recitations, **Reciters** (favorites filter + playable moshaf selections), **Radio** station list & player, and **Tafasir** audio list & player.
 - **Riwayat & Videos**: Browse Quranic riwayat with detail sheets, and watch reciter videos with cached thumbnails, in-screen player controls, and formatted sharing.
