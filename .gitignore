@@ -54,3 +54,7 @@ fastlane-app-distribution*.json
 ios/ExportOptions.plist
 *.p12
 *.mobileprovision
+
+# Generated build and SwiftPM directories
+android/build/
+**/xcshareddata/swiftpm/
