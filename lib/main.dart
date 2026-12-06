@@ -9,6 +9,7 @@ import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
 import 'package:moshaf_app/design/mushaf_theme.dart';
 import 'package:moshaf_app/firebase_options.dart';
 import 'package:moshaf_app/shared/Network/dio_helper.dart';
+import 'package:moshaf_app/shared/audio/quran_audio_handler.dart';
 import 'package:moshaf_app/shared/bloc_observer.dart';
 import 'package:moshaf_app/shared/cubit/cubit/internet_bloc.dart';
 
@@ -17,9 +18,10 @@ Future<void> main() async {
   // Initialize Firebase and set up Crashlytics error handling
   await _initializeFirebase();
 
-  // Initialize Dio helper and Bloc observer
+  // Initialize Dio helper, Bloc observer, and background audio service
   DioHelper.init();
   Bloc.observer = MyBlocObserver();
+  await QuranAudioHandler.init();
   await ScreenUtil.ensureScreenSize();
 
   runApp(const QuranKareemApp());
