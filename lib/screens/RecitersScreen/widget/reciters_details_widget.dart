@@ -22,7 +22,7 @@ class RecitersDetailsWidget extends StatelessWidget {
           Radius.circular(10),
         ),
         border: Border.all(
-          color: ColorsManager.kBlueColor,
+          color: ColorsManager.kEmeraldColor,
         ),
       ),
       child: Row(

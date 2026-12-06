@@ -72,8 +72,8 @@ class _SurahNameWidgetState extends State<SurahNameWidget> {
                     borderRadius: BorderRadius.circular(11),
                     gradient: const LinearGradient(
                       colors: [
-                        ColorsManager.kGreenColor,
-                        ColorsManager.kBlueColor,
+                        ColorsManager.kGoldColor,
+                        ColorsManager.kEmeraldColor,
                       ],
                     ),
                   ),
@@ -136,7 +136,7 @@ class _SurahNameWidgetState extends State<SurahNameWidget> {
                                 width: 24.w,
                                 height: 24.h,
                                 colorFilter: const ColorFilter.mode(
-                                  ColorsManager.kGreenColor,
+                                  ColorsManager.kGoldColor,
                                   BlendMode.srcIn,
                                 ),
                               ),

@@ -66,9 +66,13 @@ class _VideosDetailsWidgetState extends State<VideosDetailsWidget> {
                   : Assets.imagesIconPlay,
             ),
             CustomVideoIconButton(
-              voidCallback: () {
-                Share.share(
-                    "الفديو : ${widget.mainCubit.videosModel!.videos![widget.number].videosVideos![widget.index].videoUrl ?? ''}");
+              voidCallback: () async {
+                await SharePlus.instance.share(
+                  ShareParams(
+                    text:
+                        "الفديو : ${widget.mainCubit.videosModel!.videos![widget.number].videosVideos![widget.index].videoUrl ?? ''}",
+                  ),
+                );
               },
               imageIcon: Assets.imagesShare,
             ),

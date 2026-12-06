@@ -44,7 +44,7 @@ class SurahWidget extends StatelessWidget {
                     style: buildTextStyle(
                       context: context,
                       fontSize: 16,
-                      color: ColorsManager.kGreenColor,
+                      color: ColorsManager.kGoldColor,
                     ),
                   ),
                   Text(
@@ -53,7 +53,7 @@ class SurahWidget extends StatelessWidget {
                     style: buildTextStyle(
                       context: context,
                       fontSize: 16,
-                      color: ColorsManager.kGreenColor,
+                      color: ColorsManager.kGoldColor,
                     ),
                   ),
                 ],

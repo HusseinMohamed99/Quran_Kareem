@@ -28,8 +28,8 @@ class BuildGridItem extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  ColorsManager.kGreenColor,
-                  ColorsManager.kBlueColor.withOpacity(0.2),
+                  ColorsManager.kGoldColor,
+                  ColorsManager.kEmeraldColor.withValues(alpha: 0.2),
                 ],
               ),
             ),
