@@ -13,6 +13,10 @@ class VideoScreen extends StatelessWidget {
         decoration: backgroundImage(),
         child: Scaffold(
           backgroundColor: Colors.transparent,
+          appBar: const QuranAppBar(
+            title: 'فيديوهات قرآنية',
+            showBack: true,
+          ),
           body: BlocConsumer<MainCubit, MainState>(
             listener: (context, state) {},
             builder: (context, state) {

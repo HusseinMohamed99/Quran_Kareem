@@ -20,6 +20,10 @@ class RecitersDetailsScreen extends StatelessWidget {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           extendBody: true,
+          appBar: QuranAppBar(
+            title: recitersModel.reciters?[number].name ?? 'تفاصيل القارئ',
+            showBack: true,
+          ),
           body: Column(
             children: [
               Expanded(

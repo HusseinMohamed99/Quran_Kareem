@@ -16,6 +16,11 @@ class VideoDetailsScreen extends StatelessWidget {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           extendBody: true,
+          appBar: QuranAppBar(
+            title: mainCubit.videosModel?.videos?[number].reciterName ??
+                'الفيديوهات',
+            showBack: true,
+          ),
           body: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,

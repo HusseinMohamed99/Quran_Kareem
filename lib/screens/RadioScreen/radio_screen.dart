@@ -18,6 +18,10 @@ class RadioScreen extends StatelessWidget {
             child: Scaffold(
               backgroundColor: Colors.transparent,
               extendBody: true,
+              appBar: const QuranAppBar(
+                title: 'الإذاعة القرآنية',
+                showBack: true,
+              ),
               body: SizedBox(
                 height: context.screenHeight,
                 width: context.screenWidth,

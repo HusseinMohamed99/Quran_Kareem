@@ -55,11 +55,15 @@ class GoldButton extends StatelessWidget {
                   Icon(icon, size: 18, color: colors.onGold),
                   const SizedBox(width: MushafSpacing.sm),
                 ],
-                Text(
-                  label,
-                  style: MushafTypography.body(
-                    color: colors.onGold,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MushafTypography.body(
+                      color: colors.onGold,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],

@@ -18,6 +18,10 @@ class TafasirScreen extends StatelessWidget {
             decoration: backgroundImage(),
             child: Scaffold(
               backgroundColor: Colors.transparent,
+              appBar: const QuranAppBar(
+                title: 'التفسير',
+                showBack: true,
+              ),
               body: SizedBox(
                 height: context.screenHeight,
                 width: context.screenWidth,

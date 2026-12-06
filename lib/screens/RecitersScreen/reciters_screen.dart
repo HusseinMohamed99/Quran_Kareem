@@ -30,6 +30,10 @@ class _RecitersScreenState extends State<RecitersScreen> {
               child: Scaffold(
                 backgroundColor: Colors.transparent,
                 extendBody: true,
+                appBar: const QuranAppBar(
+                  title: 'القراء',
+                  showBack: true,
+                ),
                 body: Column(
                   children: [
                     Expanded(

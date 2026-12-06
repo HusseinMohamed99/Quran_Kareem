@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:moshaf_app/design/design.dart';
 import 'package:moshaf_app/image_assets.dart';
 import 'package:moshaf_app/model/ayat_model.dart';
 import 'package:moshaf_app/model/radio_model.dart';
@@ -24,6 +27,7 @@ import 'package:moshaf_app/shared/cubit/cubit/internet_bloc.dart';
 import 'package:moshaf_app/shared/cubit/cubit/main_state.dart';
 import 'package:moshaf_app/shared/enum/enum.dart';
 import 'package:moshaf_app/shared/favorites/favorites_store.dart';
+import 'package:moshaf_app/shared/onboarding/onboarding_store.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';

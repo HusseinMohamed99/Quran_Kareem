@@ -6,29 +6,33 @@ import 'package:moshaf_app/shared/enum/enum.dart';
 
 // A Cubit (a state management class) to manage internet connectivity.
 class InternetCubit extends Cubit<InternetState> {
-  final Connectivity _connectivity = Connectivity();
-
-  // Subscription to monitor changes in internet connectivity.
-  StreamSubscription? _connectivitySubscription;
-
-  // Constructor for the InternetCubit class.
-  InternetCubit() : super(InternetState.initial) {
-// Start listening to changes in connectivity when an instance is created.
+  InternetCubit({Connectivity? connectivity})
+      : _connectivity = connectivity ?? Connectivity(),
+        super(InternetState.initial) {
     _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen((result) {
-      if (result == ConnectivityResult.none) {
-        // If no mobile or Wi-Fi connectivity is detected, emit 'lost' state.
-        emit(InternetState.lost);
-      } else {
-        // If mobile or Wi-Fi connectivity is detected, emit 'gained' state.
-        emit(InternetState.gained);
-      }
-    });
+        _connectivity.onConnectivityChanged.listen(_emitFromResults);
+    unawaited(checkConnection());
+  }
+
+  final Connectivity _connectivity;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+
+  static bool hasConnection(List<ConnectivityResult> results) {
+    return results.any((result) => result != ConnectivityResult.none);
+  }
+
+  Future<void> checkConnection() async {
+    final results = await _connectivity.checkConnectivity();
+    _emitFromResults(results);
+  }
+
+  void _emitFromResults(List<ConnectivityResult> results) {
+    if (isClosed) return;
+    emit(hasConnection(results) ? InternetState.gained : InternetState.lost);
   }
 
   @override
   Future<void> close() {
-    // Cancel the connectivity subscription when this Cubit is closed.
     _connectivitySubscription?.cancel();
     return super.close();
   }
