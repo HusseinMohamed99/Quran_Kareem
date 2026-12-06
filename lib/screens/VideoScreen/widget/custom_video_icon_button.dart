@@ -18,8 +18,8 @@ class CustomVideoIconButton extends StatelessWidget {
         imageIcon,
         width: 24.w,
         height: 24.h,
-        colorFilter: const ColorFilter.mode(
-          ColorsManager.kGoldColor,
+        colorFilter: ColorFilter.mode(
+          context.mushafColors.gold,
           BlendMode.srcIn,
         ),
       ),
