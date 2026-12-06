@@ -30,6 +30,10 @@ class _MoshafScreenState extends State<MoshafScreen> {
             child: Scaffold(
               backgroundColor: Colors.transparent,
               extendBody: true,
+              appBar: const QuranAppBar(
+                title: 'المصحف الشريف',
+                showBack: true,
+              ),
               body: SizedBox(
                 width: context.screenWidth,
                 height: context.screenHeight,

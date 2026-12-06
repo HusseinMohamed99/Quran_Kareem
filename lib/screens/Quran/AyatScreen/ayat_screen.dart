@@ -37,6 +37,11 @@ class _AyatScreenState extends State<AyatScreen> {
               child: Scaffold(
                 backgroundColor: Colors.transparent,
                 extendBody: true,
+                appBar: QuranAppBar(
+                  title: widget.surahs.data?.surah?[widget.number].name ??
+                      'الآيات',
+                  showBack: true,
+                ),
                 body: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Column(

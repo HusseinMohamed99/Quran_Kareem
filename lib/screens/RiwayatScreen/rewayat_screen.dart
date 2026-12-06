@@ -20,6 +20,10 @@ class RiwayatScreen extends StatelessWidget {
               child: Scaffold(
                 backgroundColor: Colors.transparent,
                 extendBody: true,
+                appBar: const QuranAppBar(
+                  title: 'الروايات',
+                  showBack: true,
+                ),
                 body: SizedBox(
                   height: context.screenHeight,
                   width: context.screenWidth,

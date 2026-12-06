@@ -16,18 +16,21 @@ class HomeScreen extends StatelessWidget {
             ),
             child: Scaffold(
               backgroundColor: ColorsManager.kBackgroundColor,
+              appBar: const QuranAppBar(
+                title: 'القرآن الكريم',
+                showBack: false,
+              ),
               body: SizedBox(
                 width: context.screenWidth,
-                height: context.screenHeight,
                 child: const SafeArea(
                   bottom: false,
-                  child: Column(
-                    children: [
-                      AlBasmalaBannerWidget(),
-                      Expanded(
-                        child: GridItemList(),
-                      ),
-                    ],
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        AlBasmalaBannerWidget(),
+                        GridItemList(),
+                      ],
+                    ),
                   ),
                 ),
               ),
