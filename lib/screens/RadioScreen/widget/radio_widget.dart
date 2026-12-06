@@ -1,68 +1,92 @@
 part of './../../../core/helpers/export_manager/export_manager.dart';
 
-class RadioWidget extends StatefulWidget {
-  const RadioWidget(
-      {super.key, required this.radioModel, required this.mainCubit});
+class RadioWidget extends StatelessWidget {
+  const RadioWidget({
+    super.key,
+    required this.radioModel,
+    required this.mainCubit,
+  });
+
   final Radios radioModel;
   final MainCubit mainCubit;
-  @override
-  State<RadioWidget> createState() => _RadioWidgetState();
-}
-
-class _RadioWidgetState extends State<RadioWidget> {
-  @override
-  void dispose() {
-    // Stop and dispose radio player when the widget is removed
-    if (widget.mainCubit.radioPlayer.state == PlayerState.playing) {
-      widget.mainCubit.radioPlayer.stop();
-    }
-    super.dispose();
-  }
-
-  bool isPlaying = false;
-
-  void _togglePlay() async {
-    await widget.mainCubit.clickOnPlay();
-    setState(() {
-      isPlaying = widget.mainCubit.isRadioPlay;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final colors = context.mushafColors;
+    final hasPrev = mainCubit.currentIndex > 0;
+    final hasNext =
+        mainCubit.currentIndex < (mainCubit.radios?.length ?? 1) - 1;
+
+    return Container(
       width: context.screenWidth,
+      padding: const EdgeInsets.all(MushafSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: MushafRadius.borderLg,
+        border: Border.all(color: colors.border),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          ClipRRect(
+            borderRadius: MushafRadius.borderMd,
+            child: Image.asset(
+              Assets.imagesRadio,
+              height: 88,
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(height: MushafSpacing.sm),
           Text(
-            widget.radioModel.name ?? '',
-            style: buildTextStyle(context: context, fontSize: 16),
+            radioModel.name ?? '',
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: MushafTypography.title(color: colors.textPrimary),
           ),
-          SizedBox(
-            height: 50.h,
-          ),
+          const SizedBox(height: MushafSpacing.md),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CustomPlayerIconButton(
-                voidCallback: () {
-                  widget.mainCubit.previousRadio();
-                },
-                imageIcon: Assets.imagesIconMetro,
+              IconButton(
+                onPressed: hasPrev
+                    ? () => unawaited(mainCubit.previousRadio())
+                    : null,
+                icon: Icon(
+                  Icons.skip_previous_rounded,
+                  color: hasPrev ? colors.gold : colors.textMuted,
+                  size: 30,
+                ),
+                tooltip: 'Previous station',
               ),
-              CustomPlayerIconButton(
-                voidCallback: _togglePlay,
-                imageIcon: Assets.imagesIconPlay,
+              const SizedBox(width: MushafSpacing.md),
+              IconButton(
+                onPressed: () => unawaited(mainCubit.clickOnPlay()),
+                style: IconButton.styleFrom(
+                  backgroundColor: colors.gold,
+                  foregroundColor: colors.onGold,
+                  padding: const EdgeInsets.all(12),
+                ),
+                icon: Icon(
+                  mainCubit.isRadioPlay
+                      ? Icons.pause_rounded
+                      : Icons.play_arrow_rounded,
+                  size: 28,
+                ),
+                tooltip: mainCubit.isRadioPlay ? 'Pause' : 'Play',
               ),
-              CustomPlayerIconButton(
-                voidCallback: () {
-                  widget.mainCubit.nextRadio();
-                },
-                imageIcon: Assets.imagesIconMetroNext,
+              const SizedBox(width: MushafSpacing.md),
+              IconButton(
+                onPressed:
+                    hasNext ? () => unawaited(mainCubit.nextRadio()) : null,
+                icon: Icon(
+                  Icons.skip_next_rounded,
+                  color: hasNext ? colors.gold : colors.textMuted,
+                  size: 30,
+                ),
+                tooltip: 'Next station',
               ),
             ],
-          )
+          ),
         ],
       ),
     );

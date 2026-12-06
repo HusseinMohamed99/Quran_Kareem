@@ -1,74 +1,93 @@
 part of './../../../core/helpers/export_manager/export_manager.dart';
 
-class TafasirWidget extends StatefulWidget {
+class TafasirWidget extends StatelessWidget {
   const TafasirWidget({
     super.key,
     required this.tafasirModel,
     required this.mainCubit,
   });
+
   final Soar tafasirModel;
   final MainCubit mainCubit;
 
   @override
-  State<TafasirWidget> createState() => _TafasirWidgetState();
-}
-
-class _TafasirWidgetState extends State<TafasirWidget> {
-  @override
-  void dispose() {
-    // Stop and dispose Tafasir player when the widget is removed
-    if (widget.mainCubit.tafasirPlayer.state == PlayerState.playing) {
-      widget.mainCubit.tafasirPlayer.stop();
-    }
-    super.dispose();
-  }
-
-  bool isPlaying = false;
-
-  void _togglePlay() async {
-    await widget.mainCubit.clickOnTafasirPlay();
-    setState(() {
-      isPlaying = widget.mainCubit.isTafasirPlay;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final colors = context.mushafColors;
+    final hasPrev = mainCubit.currentIndexTafasir > 0;
+    final hasNext =
+        mainCubit.currentIndexTafasir < (mainCubit.soar?.length ?? 1) - 1;
+
     return SizedBox(
-      width: context.screenHeight,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            widget.tafasirModel.name ?? '',
-            style:
-                const TextStyle(color: ColorsManager.kWhiteColor, fontSize: 20),
-          ),
-          SizedBox(
-            height: 50.h,
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              CustomPlayerIconButton(
-                imageIcon: Assets.imagesIconMetro,
-                voidCallback: () {
-                  widget.mainCubit.previousTafasir();
-                },
-              ),
-              CustomPlayerIconButton(
-                imageIcon: Assets.imagesIconPlay,
-                voidCallback: _togglePlay,
-              ),
-              CustomPlayerIconButton(
-                imageIcon: Assets.imagesIconMetroNext,
-                voidCallback: () {
-                  widget.mainCubit.nextTafasir();
-                },
-              ),
-            ],
-          )
-        ],
+      width: context.screenWidth,
+      child: Container(
+        padding: const EdgeInsets.all(MushafSpacing.md),
+        decoration: BoxDecoration(
+          color: colors.card,
+          borderRadius: MushafRadius.borderLg,
+          border: Border.all(color: colors.border),
+        ),
+        child: Column(
+          children: [
+            SvgPicture.asset(
+              Assets.imagesAlQuran,
+              height: 76,
+              colorFilter: ColorFilter.mode(colors.gold, BlendMode.srcIn),
+            ),
+            const SizedBox(height: MushafSpacing.sm),
+            Text(
+              tafasirModel.name ?? '',
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: MushafTypography.title(color: colors.textPrimary),
+            ),
+            const SizedBox(height: MushafSpacing.md),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  onPressed: hasPrev
+                      ? () => unawaited(mainCubit.previousTafasir())
+                      : null,
+                  icon: Icon(
+                    Icons.skip_previous_rounded,
+                    color: hasPrev ? colors.gold : colors.textMuted,
+                    size: 30,
+                  ),
+                  tooltip: 'Previous tafsir',
+                ),
+                const SizedBox(width: MushafSpacing.md),
+                IconButton(
+                  onPressed: () => unawaited(mainCubit.clickOnTafasirPlay()),
+                  style: IconButton.styleFrom(
+                    backgroundColor: colors.gold,
+                    foregroundColor: colors.onGold,
+                    padding: const EdgeInsets.all(12),
+                  ),
+                  icon: Icon(
+                    mainCubit.isTafasirPlay
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    size: 28,
+                  ),
+                  tooltip: mainCubit.isTafasirPlay ? 'Pause' : 'Play',
+                ),
+                const SizedBox(width: MushafSpacing.md),
+                IconButton(
+                  onPressed: hasNext
+                      ? () => unawaited(mainCubit.nextTafasir())
+                      : null,
+                  icon: Icon(
+                    Icons.skip_next_rounded,
+                    color: hasNext ? colors.gold : colors.textMuted,
+                    size: 30,
+                  ),
+                  tooltip: 'Next tafsir',
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

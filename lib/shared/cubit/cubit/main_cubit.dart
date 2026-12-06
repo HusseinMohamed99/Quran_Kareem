@@ -5,16 +5,26 @@ class MainCubit extends Cubit<MainState> {
     AudioPlayer? ayahPlayer,
     AudioPlayer? radioPlayer,
     AudioPlayer? tafasirPlayer,
+    AudioPlayer? reciterPlayer,
+    QuranAudioHandler? audioHandler,
   })  : _ayahPlayer = ayahPlayer,
         _radioPlayer = radioPlayer,
         _tafasirPlayer = tafasirPlayer,
+        _reciterPlayer = reciterPlayer,
+        _audioHandler = audioHandler,
         super(MainCubitInitial());
+
   static MainCubit get(BuildContext context) => BlocProvider.of(context);
+
+  final QuranAudioHandler? _audioHandler;
+  QuranAudioHandler? get _handler => _audioHandler ?? QuranAudioHandler.instance;
 
   @override
   Future<void> close() async {
     await _ayahCompleteSub?.cancel();
+    await _reciterCompleteSub?.cancel();
     await _ayahPlayer?.dispose();
+    await _reciterPlayer?.dispose();
     await _radioPlayer?.dispose();
     await _tafasirPlayer?.dispose();
     return super.close();
@@ -90,64 +100,7 @@ class MainCubit extends Cubit<MainState> {
     }
   }
 
-  void previousTafasir() {
-    if (soar == null || soar!.isEmpty) return;
-    if (currentIndexTafasir == 0) return;
-    tafasirPlayer.stop();
-    isTafasirPlay = false;
-    currentIndexTafasir--;
-    currentTafasir = soar![currentIndexTafasir];
-    emit(GetTafasirSuccess());
-  }
-
-  void nextTafasir() {
-    if (soar == null || soar!.isEmpty) return;
-    if (currentIndexTafasir == soar!.length - 1) return;
-    tafasirPlayer.stop();
-    isTafasirPlay = false;
-    currentIndexTafasir++;
-    currentTafasir = soar![currentIndexTafasir];
-    emit(GetTafasirSuccess());
-  }
-
-  Future<void> clickOnTafasirPlay() async {
-    // Stop radio playback if it’s playing before starting Tafasir
-    if (radioPlayer.state == PlayerState.playing) {
-      try {
-        await radioPlayer.stop();
-        isRadioPlay = false;
-      } catch (e) {
-        emit(GetRadioError('Failed to stop Radio player'));
-        return;
-      }
-    }
-
-    final url = currentTafasir?.url;
-    if (url == null || url.isEmpty) {
-      emit(GetTafasirError('No Tafasir audio available'));
-      return;
-    }
-
-    try {
-      // Control Tafasir playback based on current state
-      if (tafasirPlayer.state == PlayerState.playing) {
-        isTafasirPlay = false;
-        await tafasirPlayer.pause();
-      } else if (tafasirPlayer.state == PlayerState.paused) {
-        isTafasirPlay = true;
-        await tafasirPlayer.resume();
-      } else {
-        isTafasirPlay = true;
-        await tafasirPlayer.play(UrlSource(url));
-      }
-    } catch (e) {
-      emit(GetTafasirError('Failed to play Tafasir audio: $e'));
-      return;
-    }
-
-    emit(GetTafasirSuccess());
-  }
-
+  // --- Tafasir audio ---
   List<Soar>? soar = [];
   Soar? currentTafasir;
   int currentIndexTafasir = 0;
@@ -161,7 +114,7 @@ class MainCubit extends Cubit<MainState> {
       final value = await DioHelper.getData(
         url: tafasir,
       );
-      var data = TafasirModel.fromJson(value.data);
+      final data = TafasirModel.fromJson(value.data);
       soar = data.tafasir?.soar;
       if (soar == null || soar!.isEmpty) {
         emit(GetTafasirError('No Tafasir available'));
@@ -175,6 +128,106 @@ class MainCubit extends Cubit<MainState> {
     }
   }
 
+  Future<void> stopTafasirAudio() async {
+    if (!isTafasirPlay && _tafasirPlayer == null) return;
+    isTafasirPlay = false;
+    await _tafasirPlayer?.stop();
+  }
+
+  Future<void> previousTafasir() async {
+    if (soar == null || soar!.isEmpty) return;
+    if (currentIndexTafasir == 0) return;
+    final wasPlaying = isTafasirPlay;
+    await _tafasirPlayer?.stop();
+    isTafasirPlay = false;
+    currentIndexTafasir--;
+    currentTafasir = soar![currentIndexTafasir];
+    emit(GetTafasirSuccess());
+    if (wasPlaying) {
+      await clickOnTafasirPlay();
+    }
+  }
+
+  Future<void> nextTafasir() async {
+    if (soar == null || soar!.isEmpty) return;
+    if (currentIndexTafasir >= soar!.length - 1) return;
+    final wasPlaying = isTafasirPlay;
+    await _tafasirPlayer?.stop();
+    isTafasirPlay = false;
+    currentIndexTafasir++;
+    currentTafasir = soar![currentIndexTafasir];
+    emit(GetTafasirSuccess());
+    if (wasPlaying) {
+      await clickOnTafasirPlay();
+    }
+  }
+
+  Future<void> selectTafasir(int index) async {
+    if (soar == null || index < 0 || index >= soar!.length) return;
+    await _tafasirPlayer?.stop();
+    isTafasirPlay = false;
+    currentIndexTafasir = index;
+    currentTafasir = soar![index];
+    await clickOnTafasirPlay();
+  }
+
+  Future<void> clickOnTafasirPlay() async {
+    await stopRadioAudio();
+    await stopAyahAudio();
+    await stopReciterAudio();
+
+    final url = currentTafasir?.url;
+    if (url == null || url.isEmpty) {
+      emit(GetTafasirError('No Tafasir audio available'));
+      return;
+    }
+
+    try {
+      final player = tafasirPlayer;
+      if (player.state == PlayerState.playing || isTafasirPlay) {
+        isTafasirPlay = false;
+        await player.pause();
+      } else if (player.state == PlayerState.paused) {
+        isTafasirPlay = true;
+        await player.resume();
+      } else {
+        isTafasirPlay = true;
+        await player.play(UrlSource(url));
+      }
+      _bindTafasirSession();
+    } catch (e) {
+      isTafasirPlay = false;
+      emit(GetTafasirError('Failed to play Tafasir audio: $e'));
+      return;
+    }
+
+    emit(GetTafasirSuccess());
+  }
+
+  void _bindTafasirSession() {
+    final item = currentTafasir;
+    if (item == null) return;
+    _handler?.updateSession(
+      item: MediaItem(
+        id: item.url ?? 'tafasir-${item.id ?? currentIndexTafasir}',
+        album: 'التفسير الصوتي',
+        title: item.name ?? 'التفسير',
+        artist: 'القرآن الكريم',
+      ),
+      playing: isTafasirPlay,
+      allowSkip: true,
+      onPlay: clickOnTafasirPlay,
+      onPause: clickOnTafasirPlay,
+      onStop: () async {
+        await stopTafasirAudio();
+        if (!isClosed) emit(GetTafasirSuccess());
+      },
+      onNext: nextTafasir,
+      onPrevious: previousTafasir,
+    );
+  }
+
+  // --- Radio audio ---
   List<Radios>? radios = [];
   Radios? currentRadio;
   int currentIndex = 0;
@@ -188,7 +241,7 @@ class MainCubit extends Cubit<MainState> {
       final value = await DioHelper.getData(
         url: radio,
       );
-      var data = RadioModel.fromJson(value.data);
+      final data = RadioModel.fromJson(value.data);
       radios = data.radios;
       if (radios == null || radios!.isEmpty) {
         emit(GetRadioError('No radios available'));
@@ -202,36 +255,53 @@ class MainCubit extends Cubit<MainState> {
     }
   }
 
-  void previousRadio() {
+  Future<void> stopRadioAudio() async {
+    if (!isRadioPlay && _radioPlayer == null) return;
+    isRadioPlay = false;
+    await _radioPlayer?.stop();
+  }
+
+  Future<void> previousRadio() async {
     if (radios == null || radios!.isEmpty) return;
     if (currentIndex == 0) return;
-    radioPlayer.stop();
+    final wasPlaying = isRadioPlay;
+    await _radioPlayer?.stop();
     isRadioPlay = false;
     currentIndex--;
     currentRadio = radios![currentIndex];
     emit(GetRadioSuccess());
+    if (wasPlaying) {
+      await clickOnPlay();
+    }
   }
 
-  void nextRadio() {
+  Future<void> nextRadio() async {
     if (radios == null || radios!.isEmpty) return;
-    if (currentIndex == radios!.length - 1) return;
-    radioPlayer.stop();
+    if (currentIndex >= radios!.length - 1) return;
+    final wasPlaying = isRadioPlay;
+    await _radioPlayer?.stop();
     isRadioPlay = false;
     currentIndex++;
     currentRadio = radios![currentIndex];
     emit(GetRadioSuccess());
+    if (wasPlaying) {
+      await clickOnPlay();
+    }
+  }
+
+  Future<void> selectRadio(int index) async {
+    if (radios == null || index < 0 || index >= radios!.length) return;
+    await _radioPlayer?.stop();
+    isRadioPlay = false;
+    currentIndex = index;
+    currentRadio = radios![index];
+    await clickOnPlay();
   }
 
   Future<void> clickOnPlay() async {
-    // Ensure Tafasir is fully stopped before playing radio
-    if (tafasirPlayer.state == PlayerState.playing) {
-      try {
-        await tafasirPlayer.stop();
-        isTafasirPlay = false;
-      } catch (e) {
-        emit(GetTafasirError('Failed to stop Tafasir'));
-      }
-    }
+    await stopTafasirAudio();
+    await stopAyahAudio();
+    await stopReciterAudio();
 
     final url = currentRadio?.url;
     if (url == null || url.isEmpty) {
@@ -240,18 +310,20 @@ class MainCubit extends Cubit<MainState> {
     }
 
     try {
-      // Radio player actions
-      if (radioPlayer.state == PlayerState.playing) {
+      final player = radioPlayer;
+      if (player.state == PlayerState.playing || isRadioPlay) {
         isRadioPlay = false;
-        await radioPlayer.pause();
-      } else if (radioPlayer.state == PlayerState.paused) {
+        await player.pause();
+      } else if (player.state == PlayerState.paused) {
         isRadioPlay = true;
-        await radioPlayer.resume();
+        await player.resume();
       } else {
         isRadioPlay = true;
-        await radioPlayer.play(UrlSource(url));
+        await player.play(UrlSource(url));
       }
+      _bindRadioSession();
     } catch (e) {
+      isRadioPlay = false;
       emit(GetRadioError('Failed to play radio audio'));
       return;
     }
@@ -259,6 +331,30 @@ class MainCubit extends Cubit<MainState> {
     emit(GetRadioSuccess());
   }
 
+  void _bindRadioSession() {
+    final station = currentRadio;
+    if (station == null) return;
+    _handler?.updateSession(
+      item: MediaItem(
+        id: station.url ?? 'radio-${station.id ?? currentIndex}',
+        album: 'الإذاعة القرآنية',
+        title: station.name ?? 'الإذاعة',
+        artist: 'بث مباشر',
+      ),
+      playing: isRadioPlay,
+      allowSkip: true,
+      onPlay: clickOnPlay,
+      onPause: clickOnPlay,
+      onStop: () async {
+        await stopRadioAudio();
+        if (!isClosed) emit(GetRadioSuccess());
+      },
+      onNext: nextRadio,
+      onPrevious: previousRadio,
+    );
+  }
+
+  // --- Videos ---
   VideosModel? videosModel;
   Future<void> getVideo() async {
     emit(GetVideosLoading());
@@ -273,6 +369,7 @@ class MainCubit extends Cubit<MainState> {
     }
   }
 
+  // --- Reciters & Moshaf playback ---
   RecitersModel? recitersModel;
   Future<void> getReciters() async {
     emit(GetRecitersLoading());
@@ -283,6 +380,173 @@ class MainCubit extends Cubit<MainState> {
     } catch (error) {
       emit(GetRecitersError(error.toString()));
     }
+  }
+
+  AudioPlayer? _reciterPlayer;
+  StreamSubscription<void>? _reciterCompleteSub;
+  Reciters? currentReciter;
+  Moshaf? currentMoshaf;
+  List<int> currentReciterSurahIds = const <int>[];
+  int currentReciterSurahIndex = 0;
+  bool isReciterPlay = false;
+
+  int? get currentReciterSurahId =>
+      (currentReciterSurahIndex >= 0 &&
+              currentReciterSurahIndex < currentReciterSurahIds.length)
+          ? currentReciterSurahIds[currentReciterSurahIndex]
+          : null;
+
+  AudioPlayer _ensureReciterPlayer() {
+    if (_reciterPlayer != null) {
+      _reciterCompleteSub ??= _reciterPlayer!.onPlayerComplete.listen((_) {
+        if (isClosed) return;
+        if (currentReciterSurahIndex < currentReciterSurahIds.length - 1) {
+          unawaited(nextReciterSurah());
+        } else {
+          isReciterPlay = false;
+          _bindReciterSession();
+          emit(ReciterAudioUpdated());
+        }
+      });
+      return _reciterPlayer!;
+    }
+    final player = AudioPlayer();
+    _reciterPlayer = player;
+    _reciterCompleteSub = player.onPlayerComplete.listen((_) {
+      if (isClosed) return;
+      if (currentReciterSurahIndex < currentReciterSurahIds.length - 1) {
+        unawaited(nextReciterSurah());
+      } else {
+        isReciterPlay = false;
+        _bindReciterSession();
+        emit(ReciterAudioUpdated());
+      }
+    });
+    return player;
+  }
+
+  Future<void> stopReciterAudio() async {
+    if (!isReciterPlay && currentMoshaf == null && _reciterPlayer == null) {
+      return;
+    }
+    isReciterPlay = false;
+    await _reciterPlayer?.stop();
+    if (!isClosed) emit(ReciterAudioUpdated());
+  }
+
+  Future<void> clearReciterAudio() async {
+    isReciterPlay = false;
+    currentReciter = null;
+    currentMoshaf = null;
+    currentReciterSurahIds = const <int>[];
+    currentReciterSurahIndex = 0;
+    await _reciterPlayer?.stop();
+    _handler?.clearSession();
+    if (!isClosed) emit(ReciterAudioUpdated());
+  }
+
+  Future<void> playMoshaf({
+    required Reciters reciter,
+    required Moshaf moshaf,
+    int startIndex = 0,
+  }) async {
+    await stopRadioAudio();
+    await stopTafasirAudio();
+    await stopAyahAudio();
+
+    final surahIds = parseMoshafSurahIds(moshaf);
+    final server = moshaf.server ?? '';
+    if (surahIds.isEmpty || server.trim().isEmpty) {
+      emit(GetRecitersError('No recitation audio available'));
+      return;
+    }
+
+    final safeIndex = startIndex.clamp(0, surahIds.length - 1);
+    final url = buildMoshafSurahUrl(server, surahIds[safeIndex]);
+    if (url.isEmpty) {
+      emit(GetRecitersError('Invalid recitation server URL'));
+      return;
+    }
+
+    currentReciter = reciter;
+    currentMoshaf = moshaf;
+    currentReciterSurahIds = surahIds;
+    currentReciterSurahIndex = safeIndex;
+    isReciterPlay = true;
+
+    final player = _ensureReciterPlayer();
+    await player.stop();
+    await player.play(UrlSource(url));
+    _bindReciterSession();
+    if (!isClosed) emit(ReciterAudioUpdated());
+  }
+
+  Future<void> toggleReciterPlayPause() async {
+    final moshaf = currentMoshaf;
+    final reciter = currentReciter;
+    final surahId = currentReciterSurahId;
+    if (moshaf == null || reciter == null || surahId == null) return;
+
+    final player = _ensureReciterPlayer();
+    if (isReciterPlay) {
+      isReciterPlay = false;
+      await player.pause();
+    } else if (player.state == PlayerState.paused) {
+      isReciterPlay = true;
+      await player.resume();
+    } else {
+      await stopRadioAudio();
+      await stopTafasirAudio();
+      await stopAyahAudio();
+      final url = buildMoshafSurahUrl(moshaf.server ?? '', surahId);
+      if (url.isEmpty) return;
+      isReciterPlay = true;
+      await player.play(UrlSource(url));
+    }
+    _bindReciterSession();
+    if (!isClosed) emit(ReciterAudioUpdated());
+  }
+
+  Future<void> nextReciterSurah() async {
+    if (currentReciter == null || currentMoshaf == null) return;
+    if (currentReciterSurahIndex >= currentReciterSurahIds.length - 1) return;
+    await playMoshaf(
+      reciter: currentReciter!,
+      moshaf: currentMoshaf!,
+      startIndex: currentReciterSurahIndex + 1,
+    );
+  }
+
+  Future<void> previousReciterSurah() async {
+    if (currentReciter == null || currentMoshaf == null) return;
+    if (currentReciterSurahIndex <= 0) return;
+    await playMoshaf(
+      reciter: currentReciter!,
+      moshaf: currentMoshaf!,
+      startIndex: currentReciterSurahIndex - 1,
+    );
+  }
+
+  void _bindReciterSession() {
+    final reciter = currentReciter;
+    final moshaf = currentMoshaf;
+    final surahId = currentReciterSurahId;
+    if (reciter == null || moshaf == null || surahId == null) return;
+    _handler?.updateSession(
+      item: MediaItem(
+        id: buildMoshafSurahUrl(moshaf.server ?? '', surahId),
+        album: moshaf.name ?? 'القراء',
+        title: ReadingStore.surahName(surahId),
+        artist: reciter.name ?? '',
+      ),
+      playing: isReciterPlay,
+      allowSkip: true,
+      onPlay: toggleReciterPlayPause,
+      onPause: toggleReciterPlayPause,
+      onStop: clearReciterAudio,
+      onNext: nextReciterSurah,
+      onPrevious: previousReciterSurah,
+    );
   }
 
   // --- Surah search (C3) ---
@@ -363,6 +627,7 @@ class MainCubit extends Cubit<MainState> {
   StreamSubscription<void>? _ayahCompleteSub;
   int? playingSurahNumber;
   int? playingAyahNumber;
+  String? _playingAyahUrl;
 
   AudioPlayer _ensureAyahPlayer() {
     if (_ayahPlayer != null) {
@@ -370,6 +635,8 @@ class MainCubit extends Cubit<MainState> {
         if (isClosed) return;
         playingSurahNumber = null;
         playingAyahNumber = null;
+        _playingAyahUrl = null;
+        _handler?.clearSession();
         emit(AyahAudioUpdated());
       });
       return _ayahPlayer!;
@@ -380,6 +647,8 @@ class MainCubit extends Cubit<MainState> {
       if (isClosed) return;
       playingSurahNumber = null;
       playingAyahNumber = null;
+      _playingAyahUrl = null;
+      _handler?.clearSession();
       emit(AyahAudioUpdated());
     });
     return player;
@@ -392,7 +661,9 @@ class MainCubit extends Cubit<MainState> {
     if (playingAyahNumber == null && playingSurahNumber == null) return;
     playingSurahNumber = null;
     playingAyahNumber = null;
+    _playingAyahUrl = null;
     await _ayahPlayer?.stop();
+    _handler?.clearSession();
     if (!isClosed) emit(AyahAudioUpdated());
   }
 
@@ -401,6 +672,10 @@ class MainCubit extends Cubit<MainState> {
     required int ayahNumber,
     required String audioUrl,
   }) async {
+    await stopRadioAudio();
+    await stopTafasirAudio();
+    await stopReciterAudio();
+
     final wasSame =
         playingSurahNumber == surahNumber && playingAyahNumber == ayahNumber;
     final player = _ensureAyahPlayer();
@@ -409,13 +684,49 @@ class MainCubit extends Cubit<MainState> {
     if (wasSame || audioUrl.isEmpty) {
       playingSurahNumber = null;
       playingAyahNumber = null;
+      _playingAyahUrl = null;
+      _handler?.clearSession();
       if (!isClosed) emit(AyahAudioUpdated());
       return;
     }
 
     playingSurahNumber = surahNumber;
     playingAyahNumber = ayahNumber;
+    _playingAyahUrl = audioUrl;
     if (!isClosed) emit(AyahAudioUpdated());
     await player.play(UrlSource(audioUrl));
+    _handler?.updateSession(
+      item: MediaItem(
+        id: audioUrl,
+        album: ReadingStore.surahName(surahNumber),
+        title: 'الآية $ayahNumber',
+        artist: 'القرآن الكريم',
+      ),
+      playing: true,
+      allowSkip: false,
+      onPlay: () async {
+        final url = _playingAyahUrl;
+        if (url != null) {
+          await player.resume();
+        }
+      },
+      onPause: () async {
+        await player.pause();
+        _handler?.updateSession(
+          item: MediaItem(
+            id: audioUrl,
+            album: ReadingStore.surahName(surahNumber),
+            title: 'الآية $ayahNumber',
+            artist: 'القرآن الكريم',
+          ),
+          playing: false,
+          allowSkip: false,
+          onPlay: () async => player.resume(),
+          onPause: () async => player.pause(),
+          onStop: stopAyahAudio,
+        );
+      },
+      onStop: stopAyahAudio,
+    );
   }
 }

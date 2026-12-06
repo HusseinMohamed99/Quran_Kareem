@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_service/audio_service.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,8 @@ import 'package:moshaf_app/model/video_model.dart';
 import 'package:moshaf_app/shared/Colors/color_manager.dart';
 import 'package:moshaf_app/shared/Network/dio_helper.dart';
 import 'package:moshaf_app/shared/Network/end_points.dart';
+import 'package:moshaf_app/shared/audio/quran_audio_handler.dart';
+import 'package:moshaf_app/shared/audio/reciter_audio_utils.dart';
 import 'package:moshaf_app/shared/quran_search.dart';
 import 'package:moshaf_app/shared/components/custom_outline.dart';
 import 'package:moshaf_app/shared/components/navigator.dart';
