@@ -28,6 +28,7 @@ import 'package:moshaf_app/shared/cubit/cubit/main_state.dart';
 import 'package:moshaf_app/shared/enum/enum.dart';
 import 'package:moshaf_app/shared/favorites/favorites_store.dart';
 import 'package:moshaf_app/shared/onboarding/onboarding_store.dart';
+import 'package:moshaf_app/shared/reading/reading_store.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';

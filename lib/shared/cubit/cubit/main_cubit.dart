@@ -1,13 +1,22 @@
 part of './../../../core/helpers/export_manager/export_manager.dart';
 
 class MainCubit extends Cubit<MainState> {
-  MainCubit() : super(MainCubitInitial());
+  MainCubit({
+    AudioPlayer? ayahPlayer,
+    AudioPlayer? radioPlayer,
+    AudioPlayer? tafasirPlayer,
+  })  : _ayahPlayer = ayahPlayer,
+        _radioPlayer = radioPlayer,
+        _tafasirPlayer = tafasirPlayer,
+        super(MainCubitInitial());
   static MainCubit get(BuildContext context) => BlocProvider.of(context);
 
   @override
   Future<void> close() async {
-    await radioPlayer.dispose();
-    await tafasirPlayer.dispose();
+    await _ayahCompleteSub?.cancel();
+    await _ayahPlayer?.dispose();
+    await _radioPlayer?.dispose();
+    await _tafasirPlayer?.dispose();
     return super.close();
   }
 
@@ -27,18 +36,40 @@ class MainCubit extends Cubit<MainState> {
     }
   }
 
+  // In-memory Quran cache shared across MainCubit instances (keyed by edition URL).
+  static final Map<String, AyatModel> _quranCache = <String, AyatModel>{};
+
+  @visibleForTesting
+  static void clearQuranCache() => _quranCache.clear();
+
+  @visibleForTesting
+  static AyatModel? cachedQuranFor(String url) => _quranCache[url];
+
   AyatModel? ayatModel;
-  Future<void> getQuran() async {
-    // Already loaded (e.g. AyatScreen opens a new cubit for every surah):
-    // reuse the cached Quran instead of downloading the whole text again.
-    if (ayatModel?.data?.surah?.isNotEmpty == true) {
+  Future<void> getQuran({
+    String url = quranTextUrl,
+    Future<AyatModel> Function(String url)? fetcher,
+  }) async {
+    final cached = _quranCache[url];
+    if (cached != null && cached.data?.surah?.isNotEmpty == true) {
+      ayatModel = cached;
+      emit(GetQuranSuccess());
+      return;
+    }
+    if (ayatModel?.data?.surah?.isNotEmpty == true && url == quranTextUrl) {
+      _quranCache[url] = ayatModel!;
       emit(GetQuranSuccess());
       return;
     }
     emit(GetQuranLoading());
     try {
-      final value = await DioHelper.getData(url: quranTextUrl);
-      ayatModel = AyatModel.fromJson(value.data);
+      final model = fetcher != null
+          ? await fetcher(url)
+          : AyatModel.fromJson((await DioHelper.getData(url: url)).data);
+      if (model.data?.surah?.isNotEmpty == true) {
+        _quranCache[url] = model;
+      }
+      ayatModel = model;
       emit(GetQuranSuccess());
     } catch (error) {
       emit(GetQuranError(error.toString()));
@@ -121,7 +152,8 @@ class MainCubit extends Cubit<MainState> {
   Soar? currentTafasir;
   int currentIndexTafasir = 0;
   bool isTafasirPlay = false;
-  final tafasirPlayer = AudioPlayer();
+  AudioPlayer? _tafasirPlayer;
+  AudioPlayer get tafasirPlayer => _tafasirPlayer ??= AudioPlayer();
 
   Future<void> getTafasir() async {
     emit(GetTafasirLoading());
@@ -147,7 +179,8 @@ class MainCubit extends Cubit<MainState> {
   Radios? currentRadio;
   int currentIndex = 0;
   bool isRadioPlay = false;
-  final radioPlayer = AudioPlayer();
+  AudioPlayer? _radioPlayer;
+  AudioPlayer get radioPlayer => _radioPlayer ??= AudioPlayer();
 
   Future<void> getRadio() async {
     emit(GetRadioLoading());
@@ -298,4 +331,91 @@ class MainCubit extends Cubit<MainState> {
           ?.where((reciter) => isFavoriteReciter(reciter.id))
           .toList() ??
       [];
+
+  // --- Ayah bookmarks, persisted with shared_preferences ---
+  final Set<String> bookmarkedAyahKeys = <String>{};
+
+  Future<void> loadBookmarks() async {
+    final keys = await ReadingStore.loadBookmarks();
+    if (isClosed) return;
+    bookmarkedAyahKeys
+      ..clear()
+      ..addAll(keys);
+    emit(AyahBookmarkUpdated());
+  }
+
+  bool isBookmarked(int surahNumber, int ayahNumber) =>
+      bookmarkedAyahKeys.contains(ReadingStore.formatKey(surahNumber, ayahNumber));
+
+  Future<void> toggleBookmark(int surahNumber, int ayahNumber) async {
+    final key = ReadingStore.formatKey(surahNumber, ayahNumber);
+    if (bookmarkedAyahKeys.contains(key)) {
+      bookmarkedAyahKeys.remove(key);
+    } else {
+      bookmarkedAyahKeys.add(key);
+    }
+    emit(AyahBookmarkUpdated());
+    await ReadingStore.saveBookmarks(bookmarkedAyahKeys);
+  }
+
+  // --- Single active ayah audio player ---
+  AudioPlayer? _ayahPlayer;
+  StreamSubscription<void>? _ayahCompleteSub;
+  int? playingSurahNumber;
+  int? playingAyahNumber;
+
+  AudioPlayer _ensureAyahPlayer() {
+    if (_ayahPlayer != null) {
+      _ayahCompleteSub ??= _ayahPlayer!.onPlayerComplete.listen((_) {
+        if (isClosed) return;
+        playingSurahNumber = null;
+        playingAyahNumber = null;
+        emit(AyahAudioUpdated());
+      });
+      return _ayahPlayer!;
+    }
+    final player = AudioPlayer();
+    _ayahPlayer = player;
+    _ayahCompleteSub = player.onPlayerComplete.listen((_) {
+      if (isClosed) return;
+      playingSurahNumber = null;
+      playingAyahNumber = null;
+      emit(AyahAudioUpdated());
+    });
+    return player;
+  }
+
+  bool isAyahPlaying(int surahNumber, int ayahNumber) =>
+      playingSurahNumber == surahNumber && playingAyahNumber == ayahNumber;
+
+  Future<void> stopAyahAudio() async {
+    if (playingAyahNumber == null && playingSurahNumber == null) return;
+    playingSurahNumber = null;
+    playingAyahNumber = null;
+    await _ayahPlayer?.stop();
+    if (!isClosed) emit(AyahAudioUpdated());
+  }
+
+  Future<void> toggleAyahAudio({
+    required int surahNumber,
+    required int ayahNumber,
+    required String audioUrl,
+  }) async {
+    final wasSame =
+        playingSurahNumber == surahNumber && playingAyahNumber == ayahNumber;
+    final player = _ensureAyahPlayer();
+    await player.stop();
+
+    if (wasSame || audioUrl.isEmpty) {
+      playingSurahNumber = null;
+      playingAyahNumber = null;
+      if (!isClosed) emit(AyahAudioUpdated());
+      return;
+    }
+
+    playingSurahNumber = surahNumber;
+    playingAyahNumber = ayahNumber;
+    if (!isClosed) emit(AyahAudioUpdated());
+    await player.play(UrlSource(audioUrl));
+  }
 }

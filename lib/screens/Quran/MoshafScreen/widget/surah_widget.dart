@@ -6,87 +6,32 @@ class SurahWidget extends StatelessWidget {
     required this.surahModel,
     required this.number,
     required this.surahs,
+    this.onTap,
   });
+
   final SurahModel surahModel;
   final int number;
   final AyatModel surahs;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    MainCubit mainCubit = MainCubit.get(context);
-    return Row(
-      children: [
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            SvgPicture.asset(Assets.imagesIconMuslim),
-            Text(
-              surahModel.suwar?[number].id?.toString() ?? '',
-              style: buildTextStyle(context: context, fontSize: 12),
-            ),
-          ],
-        ),
-        SizedBox(
-          width: 20.w,
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    surahModel.suwar?[number].name ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.start,
-                    style: buildTextStyle(
-                      context: context,
-                      fontSize: 16,
-                      color: ColorsManager.kGoldColor,
-                    ),
-                  ),
-                  Text(
-                    surahs.data?.surah?[number].name ?? '',
-                    textAlign: TextAlign.center,
-                    style: buildTextStyle(
-                      context: context,
-                      fontSize: 16,
-                      color: ColorsManager.kGoldColor,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Text(
-                    surahModel.suwar?[number].makkia?.toString() == '0'
-                        ? 'Medinian'
-                        : 'Meccan',
-                    style: buildTextStyle(context: context, fontSize: 11),
-                  ),
-                  Container(
-                    margin: EdgeInsets.symmetric(
-                      horizontal: 5.w,
-                    ),
-                    width: 5.w,
-                    height: 5.h,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: ColorsManager.kGreyColor,
-                    ),
-                  ),
-                  Text(
-                    '${mainCubit.ayatModel?.data?.surah?[number].ayahs?.length.toString() ?? ''} Verses',
-                    style: buildTextStyle(context: context, fontSize: 11),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
+    final suwarList = surahModel.suwar;
+    final surah = (suwarList != null && number < suwarList.length)
+        ? suwarList[number]
+        : null;
+    final ayatSurahs = surahs.data?.surah;
+    final ayatSurah = (ayatSurahs != null && number < ayatSurahs.length)
+        ? ayatSurahs[number]
+        : null;
+
+    return SurahRow(
+      number: surah?.id ?? (number + 1),
+      arabicName: ayatSurah?.name ?? surah?.name ?? '',
+      englishName: surah?.name ?? ayatSurah?.englishName ?? '',
+      revelationType: surah?.makkia?.toString() == '0' ? 'Medinian' : 'Meccan',
+      ayahCount: ayatSurah?.ayahs?.length,
+      onTap: onTap,
     );
   }
 }
