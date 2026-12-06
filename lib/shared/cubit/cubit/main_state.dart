@@ -75,3 +75,7 @@ class GetRecitersError extends MainState {
 class SurahSearchUpdated extends MainState {}
 
 class ReciterFavoriteUpdated extends MainState {}
+
+class AyahBookmarkUpdated extends MainState {}
+
+class AyahAudioUpdated extends MainState {}
