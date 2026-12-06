@@ -26,10 +26,6 @@ class Assets {
   /// assets/images/helal.svg
   static const String imagesHelal = "assets/images/helal.svg";
 
-  /// Assets for imagesIconHome
-  /// assets/images/icon-home.svg
-  static const String imagesIconHome = "assets/images/icon-home.svg";
-
   /// Assets for imagesIconMetro
   /// assets/images/Icon-metro.svg
   static const String imagesIconMetro = "assets/images/Icon-metro.svg";
@@ -50,10 +46,6 @@ class Assets {
   /// assets/images/logo.svg
   static const String imagesLogo = "assets/images/logo.svg";
 
-  /// Assets for imagesMenu
-  /// assets/images/menu.svg
-  static const String imagesMenu = "assets/images/menu.svg";
-
   /// Assets for imagesOnBoardingLogo
   /// assets/images/onBoardingLogo.svg
   static const String imagesOnBoardingLogo = "assets/images/onBoardingLogo.svg";
@@ -73,10 +65,6 @@ class Assets {
   /// Assets for imagesRadio
   /// assets/images/radio.png
   static const String imagesRadio = "assets/images/radio.png";
-
-  /// Assets for imagesSave
-  /// assets/images/Save.svg
-  static const String imagesSave = "assets/images/Save.svg";
 
   /// Assets for imagesShare
   /// assets/images/Share.svg

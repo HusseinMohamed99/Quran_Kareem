@@ -7,6 +7,7 @@ class AyahWidget extends StatelessWidget {
     required this.surahs,
     required this.index,
     required this.number,
+    this.quranTextSize = SettingsStore.defaultQuranTextSize,
     this.onBeforePlay,
   });
 
@@ -14,6 +15,7 @@ class AyahWidget extends StatelessWidget {
   final AyatModel surahs;
   final int index;
   final int number;
+  final double quranTextSize;
   final VoidCallback? onBeforePlay;
 
   @override
@@ -30,6 +32,7 @@ class AyahWidget extends StatelessWidget {
     return AyahCard(
       ayahNumber: ayahNumber,
       text: ayah?.text ?? '',
+      fontSize: quranTextSize,
       isPlaying: isPlaying,
       onPlayTap: () {
         onBeforePlay?.call();

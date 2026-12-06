@@ -43,9 +43,18 @@ class _AyatScreenState extends State<AyatScreen> {
     super.dispose();
   }
 
+  double _resolveQuranTextSize(BuildContext context) {
+    try {
+      return context.watch<SettingsCubit>().state.quranTextSize;
+    } catch (_) {
+      return SettingsStore.defaultQuranTextSize;
+    }
+  }
+
   Widget _buildScaffold(BuildContext context, MainState state) {
     final mainCubit = MainCubit.get(context);
     final colors = context.mushafColors;
+    final quranTextSize = _resolveQuranTextSize(context);
     final hasLoadedQuran = mainCubit.ayatModel?.data?.surah?.isNotEmpty == true;
     final effectiveSurahs =
         hasLoadedQuran ? mainCubit.ayatModel! : widget.surahs;
@@ -63,6 +72,17 @@ class _AyatScreenState extends State<AyatScreen> {
         appBar: QuranAppBar(
           title: surahTitle,
           showBack: true,
+          actions: [
+            IconButton(
+              icon: Icon(Icons.share_rounded, color: colors.gold),
+              tooltip: 'Share surah',
+              onPressed: () async {
+                await SharePlus.instance.share(
+                  ShareParams(text: ShareTexts.formatSurah(surahTitle)),
+                );
+              },
+            ),
+          ],
         ),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: MushafSpacing.md),
@@ -101,6 +121,7 @@ class _AyatScreenState extends State<AyatScreen> {
                     surahs: effectiveSurahs,
                     number: widget.number,
                     query: _query,
+                    quranTextSize: quranTextSize,
                     initialAyahNumber: widget.initialAyahNumber,
                     onBeforeAyahPlay: () {
                       unawaited(_headerKey.currentState?.stopPlayback());

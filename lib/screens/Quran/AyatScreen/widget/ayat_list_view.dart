@@ -7,6 +7,7 @@ class AyatListView extends StatefulWidget {
     required this.surahs,
     required this.number,
     this.query = '',
+    this.quranTextSize = SettingsStore.defaultQuranTextSize,
     this.initialAyahNumber,
     this.onBeforeAyahPlay,
   });
@@ -15,6 +16,7 @@ class AyatListView extends StatefulWidget {
   final AyatModel surahs;
   final int number;
   final String query;
+  final double quranTextSize;
   final int? initialAyahNumber;
   final VoidCallback? onBeforeAyahPlay;
 
@@ -89,6 +91,7 @@ class _AyatListViewState extends State<AyatListView> {
           surahs: widget.surahs,
           index: indices[index],
           number: widget.number,
+          quranTextSize: widget.quranTextSize,
           onBeforePlay: widget.onBeforeAyahPlay,
         );
       },

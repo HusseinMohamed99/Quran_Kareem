@@ -8,6 +8,7 @@ class AyahCard extends StatelessWidget {
     super.key,
     required this.ayahNumber,
     required this.text,
+    this.fontSize = 22.0,
     this.isPlaying = false,
     this.onPlayTap,
     this.onShareTap,
@@ -16,6 +17,7 @@ class AyahCard extends StatelessWidget {
 
   final int ayahNumber;
   final String text;
+  final double fontSize;
   final bool isPlaying;
   final VoidCallback? onPlayTap;
   final VoidCallback? onShareTap;
@@ -94,7 +96,7 @@ class AyahCard extends StatelessWidget {
             textDirection: TextDirection.rtl,
             style: MushafTypography.quran(
               color: colors.textPrimary,
-              fontSize: 22,
+              fontSize: fontSize,
               height: 1.9,
             ),
           ),
