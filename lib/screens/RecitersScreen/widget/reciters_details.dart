@@ -40,6 +40,20 @@ class RecitersDetailsScreen extends StatelessWidget {
               appBar: QuranAppBar(
                 title: reciter?.name ?? 'تفاصيل القارئ',
                 showBack: true,
+                actions: [
+                  if (reciter != null)
+                    IconButton(
+                      icon: Icon(Icons.share_rounded, color: colors.gold),
+                      tooltip: 'Share reciter',
+                      onPressed: () async {
+                        await SharePlus.instance.share(
+                          ShareParams(
+                            text: ShareTexts.formatReciter(reciter.name ?? ''),
+                          ),
+                        );
+                      },
+                    ),
+                ],
               ),
               body: SafeArea(
                 top: false,

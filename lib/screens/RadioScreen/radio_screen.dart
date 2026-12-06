@@ -18,9 +18,23 @@ class RadioScreen extends StatelessWidget {
       value: const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
       child: Scaffold(
         backgroundColor: colors.background,
-        appBar: const QuranAppBar(
+        appBar: QuranAppBar(
           title: 'الإذاعة القرآنية',
           showBack: true,
+          actions: [
+            if (current != null)
+              IconButton(
+                icon: Icon(Icons.share_rounded, color: colors.gold),
+                tooltip: 'Share station',
+                onPressed: () async {
+                  await SharePlus.instance.share(
+                    ShareParams(
+                      text: ShareTexts.formatRadio(current.name ?? ''),
+                    ),
+                  );
+                },
+              ),
+          ],
         ),
         body: SafeArea(
           top: false,

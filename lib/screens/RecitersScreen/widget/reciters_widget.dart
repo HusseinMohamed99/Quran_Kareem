@@ -90,6 +90,20 @@ class RecitersWidget extends StatelessWidget {
               ),
               IconButton(
                 icon: Icon(
+                  Icons.share_rounded,
+                  color: colors.textMuted,
+                ),
+                tooltip: 'Share reciter',
+                onPressed: () async {
+                  await SharePlus.instance.share(
+                    ShareParams(
+                      text: ShareTexts.formatReciter(reciter.name ?? ''),
+                    ),
+                  );
+                },
+              ),
+              IconButton(
+                icon: Icon(
                   isFav ? Icons.star_rounded : Icons.star_border_rounded,
                   color: colors.gold,
                 ),
