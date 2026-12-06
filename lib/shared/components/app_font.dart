@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:moshaf_app/design/mushaf_typography.dart';
 
 class AppFonts {
-  static String? fontFamily = GoogleFonts.openSans().fontFamily;
+  static const String fontFamily = MushafTypography.uiFontFamily;
+  static const String quranFontFamily = MushafTypography.quranFontFamily;
 
   /// Font Weight
   /// Normal / regular / plain = w400
