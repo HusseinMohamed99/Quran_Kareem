@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>قرآن كريم — رفيقك للقراءة والاستماع</title>
-  <meta name="description" content="قرآن كريم: مصحف للقراءة، استماع للتلاوة، قرّاء، إذاعة، تفاسير، روايات وفيديوهات، مع علامات مرجعية ومتابعة آخر قراءة." />
+  <title>قرآن كريم — Quran Kareem | رفيقك للقراءة والاستماع</title>
+  <meta name="description" content="قرآن كريم (Quran Kareem): مصحف للقراءة، استماع للتلاوة، قرّاء، إذاعة، تفاسير، روايات وفيديوهات، مع علامات مرجعية ومتابعة آخر قراءة." />
   <style>
     :root{
       --bg:#0c1b16; --bg2:#10241c; --surface:#122a21; --card:#14352a;
@@ -21,10 +21,14 @@
     .wrap{width:min(1120px,calc(100% - 32px));margin:auto}
     header{padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
     .brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:22px}
-    .mark{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#173d2f,#0c1b16);border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow)}
+    .mark{width:52px;height:52px;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);flex:none;background:#0c1b16}
+    .mark img{display:block;width:100%;height:100%;object-fit:cover}
     .nav{display:flex;gap:10px;flex-wrap:wrap}
     .nav a{padding:8px 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:rgba(255,255,255,.03)}
     .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;padding:54px 0 34px}
+    .hero-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .hero-icon{width:56px;height:56px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.3);flex:none}
+    .hero-icon img{display:block;width:100%;height:100%;object-fit:cover}
     .eyebrow{display:inline-flex;gap:8px;align-items:center;color:var(--gold);border:1px solid var(--line);background:rgba(212,169,78,.08);padding:6px 14px;border-radius:999px;font-weight:800}
     h1{font-size:clamp(44px,7vw,82px);line-height:1.05;margin:18px 0 12px;letter-spacing:-1px}
     h1 span{color:var(--gold)}
@@ -33,19 +37,17 @@
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;border-radius:18px;font-weight:900;border:1px solid var(--line);background:rgba(255,255,255,.04)}
     .btn.primary{background:linear-gradient(135deg,var(--gold),#f0cf7a);color:#241a05;border:0;box-shadow:0 16px 40px rgba(212,169,78,.25)}
     .note{color:var(--muted);font-size:15px}
-    .phone{margin:auto;width:min(360px,100%);aspect-ratio:9/19;border-radius:44px;background:#07110d;border:1px solid rgba(245,238,221,.18);box-shadow:var(--shadow);padding:14px;transform:rotate(-2deg)}
-    .screen{height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#0c1b16,#122a21);padding:22px;position:relative}
-    .screen:before{content:"";position:absolute;inset:-80px -60px auto auto;width:220px;height:220px;border-radius:50%;background:rgba(212,169,78,.18)}
-    .appbar{display:flex;justify-content:space-between;align-items:center;position:relative}
-    .chip{border:1px solid var(--line);color:var(--gold);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800}
-    .continue{margin-top:26px;background:linear-gradient(135deg,rgba(212,169,78,.2),rgba(30,122,90,.18));border:1px solid var(--line);border-radius:24px;padding:18px;position:relative}
-    .continue b{font-size:24px}.continue p{margin:4px 0;color:var(--muted)}
-    .progress{height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;width:64%;background:var(--gold);border-radius:99px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;position:relative}
-    .tile{background:rgba(255,255,255,.055);border:1px solid rgba(245,238,221,.1);border-radius:20px;padding:16px;min-height:104px}
-    .tile .ico{font-size:28px}.tile b{display:block;margin-top:6px}.tile small{color:var(--muted)}
-    .player{position:absolute;right:18px;left:18px;bottom:18px;background:rgba(7,17,13,.82);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:14px;display:flex;align-items:center;gap:12px}
-    .play{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#241a05;display:grid;place-items:center;font-weight:900}
+    .phone{margin:auto;width:min(330px,100%);border-radius:42px;background:#07110d;border:1px solid rgba(245,238,221,.2);box-shadow:var(--shadow);padding:11px;transform:rotate(-2deg)}
+    .phone-screen{border-radius:32px;overflow:hidden;background:#07110d;border:1px solid rgba(245,238,221,.08)}
+    .phone-screen img{display:block;width:100%;height:auto;aspect-ratio:1170/2532}
+    .gallery{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 20px;scrollbar-color:var(--gold) rgba(255,255,255,.08);scrollbar-width:thin}
+    .gallery::-webkit-scrollbar{height:8px}
+    .gallery::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:999px}
+    .gallery::-webkit-scrollbar-thumb{background:var(--gold);border-radius:999px}
+    .shot-card{margin:0;flex:0 0 248px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .shot-frame{width:100%;border-radius:36px;background:#07110d;border:1px solid rgba(245,238,221,.2);box-shadow:0 18px 46px rgba(0,0,0,.35);padding:9px}
+    .shot-frame .phone-screen{border-radius:28px}
+    .shot-caption{font-weight:800;font-size:16px;color:var(--cream);padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(212,169,78,.08)}
     section{padding:34px 0}
     .section-title{font-size:clamp(30px,4vw,46px);margin:0 0 8px}
     .section-sub{color:var(--muted);margin:0 0 22px;max-width:760px}
@@ -59,26 +61,37 @@
     .panel h3{margin-top:0;font-size:28px}.panel ul{padding-right:20px;margin:0}.panel li{margin:8px 0}
     table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:18px;background:rgba(255,255,255,.04)}
     th,td{padding:14px 16px;border-bottom:1px solid rgba(245,238,221,.09);text-align:right}th{color:var(--gold);width:38%}
+    td.ltr{direction:ltr;text-align:right;unicode-bidi:plaintext}
     .honest{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
     .honest div{text-align:center;padding:18px 10px;border:1px solid var(--line);border-radius:20px;background:rgba(212,169,78,.07);font-weight:900}
     footer{padding:34px 0 46px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     @media(max-width:860px){.hero,.split{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.honest{grid-template-columns:1fr 1fr}.phone{transform:none}.nav{display:none}}
-    @media(max-width:560px){.cards,.honest{grid-template-columns:1fr}h1{font-size:48px}}
+    @media(max-width:560px){.cards,.honest{grid-template-columns:1fr}h1{font-size:48px}.shot-card{flex:0 0 220px}}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <a class="brand" href="#"><span class="mark" aria-hidden="true">
-        <svg width="34" height="34" viewBox="0 0 64 64" fill="none"><path d="M42 8a24 24 0 1 0 14 34A27 27 0 0 1 42 8Z" fill="#D4A94E"/><path d="M14 44c6-3 12-3 18 1 6-4 12-4 18-1v9c-6-3-12-3-18 1-6-4-12-4-18-1v-9Z" fill="#F5EEDD"/><path d="M32 45v9" stroke="#1E7A5A" stroke-width="3" stroke-linecap="round"/></svg>
-      </span>قرآن كريم</a>
-      <nav class="nav"><a href="#features">المميزات</a><a href="#new">ما الجديد</a><a href="#data">بيانات التطبيق</a><a href="#support">الدعم</a></nav>
+      <a class="brand" href="#">
+        <span class="mark"><img src="assets/app-icon.png" alt="أيقونة تطبيق قرآن كريم" width="52" height="52" /></span>
+        <span>قرآن كريم</span>
+      </a>
+      <nav class="nav">
+        <a href="#screenshots">لقطات الشاشة</a>
+        <a href="#features">المميزات</a>
+        <a href="#new">ما الجديد</a>
+        <a href="#data">بيانات التطبيق</a>
+        <a href="#support">الدعم</a>
+      </nav>
     </header>
 
     <main>
       <div class="hero">
         <div>
-          <span class="eyebrow">✦ إصدار 2.1.0 — تصميم جديد</span>
+          <div class="hero-head">
+            <span class="hero-icon"><img src="assets/app-icon.png" alt="أيقونة قرآن كريم" width="56" height="56" /></span>
+            <span class="eyebrow">✦ إصدار 2.1.0+18 — تصميم جديد</span>
+          </div>
           <h1>قرآن كريم<br><span>رفيقك للقراءة والاستماع</span></h1>
           <p class="lead">مصحف هادئ للقراءة، تلاوة تعمل في الخلفية، قرّاء وإذاعة وتفاسير وروايات وفيديوهات — مع علامات مرجعية ومتابعة آخر قراءة وإعدادات لحجم خط القرآن والمظهر.</p>
           <div class="cta">
@@ -88,25 +101,59 @@
           <p class="note" id="download">النسخة الحالية في مرحلة الاختبار والتجهيز للإطلاق. لا توجد روابط تحميل عامة بعد، ولن ننشر روابط غير رسمية.</p>
         </div>
 
-        <div class="phone" aria-label="معاينة واجهة تطبيق قرآن كريم">
-          <div class="screen">
-            <div class="appbar"><b>قرآن كريم</b><span class="chip">2.1.0</span></div>
-            <div class="continue">
-              <small>متابعة القراءة</small>
-              <b>سورة الكهف</b>
-              <p>آخر آية وصلت لها محفوظة على جهازك</p>
-              <div class="progress"><i></i></div>
-            </div>
-            <div class="grid">
-              <div class="tile"><span class="ico">📖</span><b>المصحف</b><small>بحث وعلامات</small></div>
-              <div class="tile"><span class="ico">🎧</span><b>الاستماع</b><small>خلفية وقفل الشاشة</small></div>
-              <div class="tile"><span class="ico">🎙️</span><b>القرّاء</b><small>مفضلة وتشغيل</small></div>
-              <div class="tile"><span class="ico">📻</span><b>الإذاعة</b><small>محطات وتفاسير</small></div>
-            </div>
-            <div class="player"><span class="play">▶</span><div><b>تلاوة قيد التشغيل</b><br><small>تحكم من الإشعارات وشاشة القفل</small></div></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <img src="assets/screenshots/01-home.png" alt="لقطة شاشة حقيقية للشاشة الرئيسية في تطبيق قرآن كريم" width="1170" height="2532" />
           </div>
         </div>
       </div>
+
+      <section id="screenshots">
+        <h2 class="section-title">لقطات من التطبيق</h2>
+        <p class="section-sub">لقطات حقيقية من النسخة الحالية للتطبيق — اسحب أفقيًا لاستعراض جميع الشاشات.</p>
+        <div class="gallery" role="region" aria-label="لقطات من التطبيق">
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/01-home.png" alt="الشاشة الرئيسية لتطبيق قرآن كريم" width="1170" height="2532" /></div></div>
+            <figcaption class="shot-caption">الرئيسية</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/02-moshaf.png" alt="قائمة السور في المصحف" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">المصحف</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/03-ayat.png" alt="شاشة قراءة الآيات" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">القراءة</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/04-reciters.png" alt="قائمة القرّاء" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">القرّاء</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/05-radio.png" alt="الإذاعة القرآنية" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">الإذاعة</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/06-tafasir.png" alt="التفسير الصوتي" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">التفاسير</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/07-riwayat.png" alt="قائمة الروايات" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">الروايات</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/08-videos.png" alt="فيديوهات قرآنية" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">الفيديوهات</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/09-settings.png" alt="شاشة الإعدادات" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">الإعدادات</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <div class="shot-frame"><div class="phone-screen"><img src="assets/screenshots/10-onboarding.png" alt="شاشة البداية والترحيب" width="1170" height="2532" loading="lazy" /></div></div>
+            <figcaption class="shot-caption">البداية</figcaption>
+          </figure>
+        </div>
+      </section>
 
       <section id="features">
         <h2 class="section-title">كل ما تحتاجه مع القرآن</h2>
@@ -131,12 +178,12 @@
               <li>علامات مرجعية ومتابعة آخر قراءة.</li>
               <li>تشغيل صوت في الخلفية وتحكم من شاشة القفل.</li>
               <li>إعدادات للمظهر وحجم خط القرآن.</li>
-              <li>تحديث إجباري عند الحاجة عبر Remote Config.</li>
+              <li>التحقق من التحديثات عبر Remote Config.</li>
             </ul>
           </div>
           <div class="panel dark">
-            <h3>التقييمات والمراجعات</h3>
-            <p>لا توجد تقييمات بعد. ستظهر هنا تقييمات المستخدمين الحقيقية عند توفرها.</p>
+            <h3>التقييمات والتنزيلات</h3>
+            <p>لا يوجد إدراج عام في المتاجر بعد، ولا توجد تقييمات أو مراجعات منشورة بعد.</p>
             <p>لا نعرض مراجعات غير حقيقية، ولا أرقام تحميل مخترعة.</p>
           </div>
         </div>
@@ -145,19 +192,24 @@
       <section>
         <h2 class="section-title">بكل وضوح</h2>
         <div class="honest">
-          <div>بدون حساب</div><div>إعداداتك على جهازك</div><div>علاماتك محفوظة محليًا</div><div>مصادر صوت معروفة</div>
+          <div>بدون حساب</div><div>إعداداتك على جهازك</div><div>علاماتك محفوظة محليًا</div><div>بدون إعلانات</div>
         </div>
       </section>
 
       <section id="data">
         <h2 class="section-title">بيانات التطبيق</h2>
         <table>
-          <tr><th>الإصدار</th><td>2.1.0</td></tr>
-          <tr><th>الحجم التقريبي</th><td>64.7 ميجابايت لنسخة Android التجريبية</td></tr>
-          <tr><th>Android المطلوب</th><td>6.0 أو أحدث</td></tr>
+          <tr><th>اسم التطبيق</th><td>قرآن كريم — Quran Kareem</td></tr>
+          <tr><th>الإصدار</th><td class="ltr">2.1.0+18</td></tr>
+          <tr><th>معرّف الحزمة</th><td class="ltr">com.hsmsoftware.qurankareem</td></tr>
+          <tr><th>المطوّر</th><td>حسين محمد — HSM Software</td></tr>
+          <tr><th>تاريخ التحديث</th><td>6 ديسمبر 2026</td></tr>
+          <tr><th>حجم حزمة الإصدار</th><td>64.7 ميجابايت (ملف APK تجريبي) • 63.2 ميجابايت (حزمة AAB للإصدار)</td></tr>
+          <tr><th>Android المطلوب</th><td>7.0 أو أحدث (API 24)</td></tr>
           <tr><th>iOS المطلوب</th><td>15.0 أو أحدث</td></tr>
-          <tr><th>الحساب</th><td>غير مطلوب</td></tr>
+          <tr><th>الإعلانات</th><td>لا توجد</td></tr>
           <tr><th>الشراء داخل التطبيق</th><td>لا</td></tr>
+          <tr><th>الحساب</th><td>غير مطلوب</td></tr>
         </table>
       </section>
 
@@ -171,8 +223,8 @@
     </main>
 
     <footer>
-      <span>قرآن كريم</span>
-      <span>صفحة تعريفية للنسخة 2.1.0</span>
+      <span>قرآن كريم — Quran Kareem • HSM Software</span>
+      <span>صفحة تعريفية للنسخة 2.1.0+18</span>
     </footer>
   </div>
 </body>
