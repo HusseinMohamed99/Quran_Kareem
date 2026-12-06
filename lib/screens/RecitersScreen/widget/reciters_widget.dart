@@ -7,73 +7,95 @@ class RecitersWidget extends StatelessWidget {
     required this.index,
     required this.mainCubit,
   });
+
   final RecitersModel recitersModel;
   final int index;
   final MainCubit mainCubit;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        navigateTo(
-          context,
-          RecitersDetailsScreen(
-            number: index,
-            recitersModel: recitersModel,
-            mainCubit: mainCubit,
+    final colors = context.mushafColors;
+    final reciter = recitersModel.reciters![index];
+    final isFav = mainCubit.isFavoriteReciter(reciter.id);
+    final moshafCount = reciter.moshaf?.length ?? 0;
+
+    return Material(
+      color: colors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: MushafRadius.borderMd,
+        side: BorderSide(color: colors.border),
+      ),
+      child: InkWell(
+        borderRadius: MushafRadius.borderMd,
+        onTap: () {
+          navigateTo(
+            context,
+            RecitersDetailsScreen(
+              number: index,
+              recitersModel: recitersModel,
+              mainCubit: mainCubit,
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: MushafSpacing.md,
+            vertical: MushafSpacing.sm + 4,
           ),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: ColorsManager.kCardColor,
-          borderRadius: const BorderRadius.all(
-            Radius.circular(10),
-          ),
-          border: Border.all(
-            color: ColorsManager.kGoldColor,
-          ),
-        ),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
           child: Row(
             children: [
-              Stack(
+              Container(
+                width: 40,
+                height: 40,
                 alignment: Alignment.center,
-                children: [
-                  SvgPicture.asset(
-                    Assets.imagesIconMuslim,
-                    width: 24.w,
-                    height: 24.h,
-                  ),
-                  Text(
-                    recitersModel.reciters![index].letter ?? '',
-                    textAlign: TextAlign.center,
-                    style: buildTextStyle(context: context, fontSize: 12),
-                  ),
-                ],
-              ),
-              Expanded(
+                decoration: BoxDecoration(
+                  color: colors.emerald.withValues(alpha: 0.14),
+                  borderRadius: MushafRadius.borderSm,
+                  border: Border.all(color: colors.gold),
+                ),
                 child: Text(
-                  recitersModel.reciters![index].name ?? '',
+                  reciter.letter ?? '',
                   textAlign: TextAlign.center,
-                  style: buildTextStyle(context: context, fontSize: 16),
+                  style: MushafTypography.body(
+                    color: colors.gold,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: MushafSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reciter.name ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: MushafTypography.body(
+                        color: colors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (moshafCount > 0)
+                      Text(
+                        '$moshafCount رواية / مصحف',
+                        style: MushafTypography.caption(
+                          color: colors.textMuted,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               IconButton(
                 icon: Icon(
-                  mainCubit.isFavoriteReciter(
-                    recitersModel.reciters?[index].id,
-                  )
-                      ? Icons.star
-                      : Icons.star_border,
-                  color: ColorsManager.kGoldColor,
+                  isFav ? Icons.star_rounded : Icons.star_border_rounded,
+                  color: colors.gold,
                 ),
+                tooltip: isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
                 onPressed: () {
-                  mainCubit.toggleFavoriteReciter(
-                    recitersModel.reciters?[index].id,
-                  );
+                  unawaited(mainCubit.toggleFavoriteReciter(reciter.id));
                 },
               ),
             ],
