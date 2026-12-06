@@ -12,8 +12,6 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   errors:
     unrelated_type_equality_checks: ignore
-  plugins:
-    - custom_lint
 
 linter:
   # The lint rules applied to this project can be customized in the

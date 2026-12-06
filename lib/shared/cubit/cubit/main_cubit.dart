@@ -2,7 +2,7 @@ part of './../../../core/helpers/export_manager/export_manager.dart';
 
 class MainCubit extends Cubit<MainState> {
   MainCubit() : super(MainCubitInitial());
-  static MainCubit get(context) => BlocProvider.of(context);
+  static MainCubit get(BuildContext context) => BlocProvider.of(context);
 
   @override
   Future<void> close() async {

@@ -31,8 +31,8 @@ class AlBasmalaBannerWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(11),
                     gradient: const LinearGradient(
                       colors: [
-                        ColorsManager.kGreenColor,
-                        ColorsManager.kBlueColor,
+                        ColorsManager.kGoldColor,
+                        ColorsManager.kEmeraldColor,
                       ],
                     ),
                   ),

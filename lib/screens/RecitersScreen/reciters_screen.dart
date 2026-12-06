@@ -55,7 +55,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
                           const Spacer(),
                           Switch(
                             value: _favoritesOnly,
-                            activeColor: ColorsManager.kGoldColor,
+                            activeThumbColor: ColorsManager.kGoldColor,
                             onChanged: (value) {
                               setState(() => _favoritesOnly = value);
                             },

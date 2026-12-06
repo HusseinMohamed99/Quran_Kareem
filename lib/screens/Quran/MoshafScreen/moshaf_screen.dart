@@ -44,8 +44,7 @@ class _MoshafScreenState extends State<MoshafScreen> {
                       ),
                       child: TextField(
                         controller: _searchController,
-                        onChanged: (value) =>
-                            mainCubit.setSurahQuery(value),
+                        onChanged: mainCubit.setSurahQuery,
                         style: buildTextStyle(
                           context: context,
                           fontSize: 14,
@@ -55,7 +54,7 @@ class _MoshafScreenState extends State<MoshafScreen> {
                           hintStyle: buildTextStyle(
                             context: context,
                             fontSize: 13,
-                            color: ColorsManager.kWhiteColor.withOpacity(0.6),
+                            color: ColorsManager.kWhiteColor.withValues(alpha: 0.6),
                           ),
                           prefixIcon: const Icon(
                             Icons.search,

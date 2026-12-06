@@ -137,7 +137,7 @@ Future<void> showUpdateDialog(BuildContext context) async {
                     context: context,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: ColorsManager.kBlueColor,
+                    color: ColorsManager.kEmeraldColor,
                   ),
                 ),
                 onPressed: () {

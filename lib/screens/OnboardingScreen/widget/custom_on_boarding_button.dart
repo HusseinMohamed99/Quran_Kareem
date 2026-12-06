@@ -22,7 +22,7 @@ class CustomOnBoardingButton extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             ColorsManager.kBlackColor,
-            ColorsManager.kGreenColor,
+            ColorsManager.kGoldColor,
           ],
         ),
         width: 160,
@@ -38,8 +38,8 @@ class CustomOnBoardingButton extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                ColorsManager.kBlackColor.withOpacity(0.5),
-                ColorsManager.kGreenColor.withOpacity(0.5),
+                ColorsManager.kBlackColor.withValues(alpha: 0.5),
+                ColorsManager.kGoldColor.withValues(alpha: 0.5),
               ],
             ),
           ),

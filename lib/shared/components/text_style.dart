@@ -8,10 +8,7 @@ TextStyle buildTextStyle({
   double? height,
 }) {
   return TextStyle(
-    fontSize: getResponsiveFontSize(
-      context,
-      fontSize: fontSize.sp,
-    ),
+    fontSize: fontSize.sp,
     fontWeight: fontWeight ?? FontWeight.w600,
     color: color ?? ColorsManager.kWhiteColor,
     height: height,

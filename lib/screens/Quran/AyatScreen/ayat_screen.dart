@@ -67,7 +67,7 @@ class _AyatScreenState extends State<AyatScreen> {
                           hintStyle: buildTextStyle(
                             context: context,
                             fontSize: 13,
-                            color: ColorsManager.kWhiteColor.withOpacity(0.6),
+                            color: ColorsManager.kWhiteColor.withValues(alpha: 0.6),
                           ),
                           prefixIcon: const Icon(
                             Icons.search,

@@ -108,13 +108,16 @@ class _AyahWidgetState extends State<AyahWidget> {
               ),
               IconButton(
                 iconSize: 24.sp,
-                onPressed: () {
+                onPressed: () async {
                   final ayah = widget.surahs.data?.surah?[widget.number]
                       .ayahs?[widget.index];
                   final surahName =
                       widget.surahs.data?.surah?[widget.number].name ?? '';
-                  Share.share(
-                    '﴿${ayah?.text ?? ''}﴾ — سورة $surahName، الآية ${ayah?.numberInSurah ?? ''} — من تطبيق قرآن كريم',
+                  await SharePlus.instance.share(
+                    ShareParams(
+                      text:
+                          '﴿${ayah?.text ?? ''}﴾ — سورة $surahName، الآية ${ayah?.numberInSurah ?? ''} — من تطبيق قرآن كريم',
+                    ),
                   );
                 },
                 icon: SvgPicture.asset(

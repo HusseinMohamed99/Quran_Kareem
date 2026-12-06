@@ -21,7 +21,7 @@ class BuildVideoItem extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: ColorsManager.kGreenColor,
+                      color: ColorsManager.kGoldColor,
                     ),
                   ),
                   child: ClipRRect(
@@ -35,7 +35,7 @@ class BuildVideoItem extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: ColorsManager.kGreenColor,
+                      color: ColorsManager.kGoldColor,
                     ),
                   ),
                   child: ClipRRect(
@@ -56,7 +56,7 @@ class BuildVideoItem extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: ColorsManager.kGreenColor,
+              color: ColorsManager.kGoldColor,
             ),
           ),
           child: ClipRRect(

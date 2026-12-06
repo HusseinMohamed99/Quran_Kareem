@@ -6,11 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
+import 'package:moshaf_app/design/mushaf_theme.dart';
 import 'package:moshaf_app/firebase_options.dart';
-import 'package:moshaf_app/shared/Colors/color_manager.dart';
 import 'package:moshaf_app/shared/Network/dio_helper.dart';
 import 'package:moshaf_app/shared/bloc_observer.dart';
-import 'package:moshaf_app/shared/components/app_font.dart';
 import 'package:moshaf_app/shared/cubit/cubit/internet_bloc.dart';
 
 Future<void> main() async {
@@ -67,33 +66,17 @@ class QuranKareemApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: const TextScaler.linear(1.0),
-          ),
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            title: 'QURAN KAREEM',
-            theme: _mushafNightTheme,
-            darkTheme: _mushafNightTheme,
-            themeMode: ThemeMode.dark,
-            home: const LayoutPage(),
-          ),
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'QURAN KAREEM',
+          theme: MushafTheme.light,
+          darkTheme: MushafTheme.dark,
+          themeMode: ThemeMode.system,
+          home: const LayoutPage(),
         );
       },
     );
   }
-
-  static final ThemeData _mushafNightTheme = ThemeData(
-    brightness: Brightness.dark,
-    colorScheme: const ColorScheme.dark(
-      primary: ColorsManager.kGoldColor,
-      secondary: ColorsManager.kEmeraldColor,
-      surface: ColorsManager.kCardColor,
-    ),
-    scaffoldBackgroundColor: ColorsManager.kBackgroundColor,
-    fontFamily: AppFonts.fontFamily,
-  );
 
   void _setPreferredOrientations() {
     SystemChrome.setPreferredOrientations([
