@@ -8,11 +8,7 @@ class AdaptiveIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Expanded(
-      child: Center(
-        child: CircularProgressIndicator.adaptive(
-          backgroundColor: Colors.amber,
-        ),
-      ),
+      child: LoadingIndicator(),
     );
   }
 }
