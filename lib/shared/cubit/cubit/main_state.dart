@@ -79,3 +79,5 @@ class ReciterFavoriteUpdated extends MainState {}
 class AyahBookmarkUpdated extends MainState {}
 
 class AyahAudioUpdated extends MainState {}
+
+class ReciterAudioUpdated extends MainState {}
