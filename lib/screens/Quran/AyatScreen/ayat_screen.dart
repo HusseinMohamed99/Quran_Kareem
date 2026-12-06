@@ -1,9 +1,20 @@
 part of '../../../core/helpers/export_manager/export_manager.dart';
 
 class AyatScreen extends StatefulWidget {
-  const AyatScreen({super.key, required this.surahs, required this.number});
+  const AyatScreen({
+    super.key,
+    required this.surahs,
+    required this.number,
+    this.initialAyahNumber,
+    this.cubit,
+  });
+
   final AyatModel surahs;
   final int number;
+  final int? initialAyahNumber;
+
+  /// Optional cubit override for widget tests.
+  final MainCubit? cubit;
 
   @override
   State<AyatScreen> createState() => _AyatScreenState();
@@ -11,7 +22,20 @@ class AyatScreen extends StatefulWidget {
 
 class _AyatScreenState extends State<AyatScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final GlobalKey<_SurahNameWidgetState> _headerKey =
+      GlobalKey<_SurahNameWidgetState>();
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      ReadingStore.saveLastRead(
+        widget.number + 1,
+        widget.initialAyahNumber ?? 1,
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -19,108 +43,96 @@ class _AyatScreenState extends State<AyatScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => MainCubit()..getQuran(),
-      child: BlocConsumer<MainCubit, MainState>(
-        listener: (context, state) {},
-        builder: (context, state) {
-          MainCubit mainCubit = MainCubit.get(context);
+  Widget _buildScaffold(BuildContext context, MainState state) {
+    final mainCubit = MainCubit.get(context);
+    final colors = context.mushafColors;
+    final hasLoadedQuran = mainCubit.ayatModel?.data?.surah?.isNotEmpty == true;
+    final effectiveSurahs =
+        hasLoadedQuran ? mainCubit.ayatModel! : widget.surahs;
+    final hasSurahList = effectiveSurahs.data?.surah?.isNotEmpty == true;
+    final surahTitle = hasSurahList &&
+            widget.number >= 0 &&
+            widget.number < effectiveSurahs.data!.surah!.length
+        ? (effectiveSurahs.data!.surah![widget.number].name ?? 'الآيات')
+        : ReadingStore.surahName(widget.number + 1);
 
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-            ),
-            child: Container(
-              decoration: backgroundImage(),
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                extendBody: true,
-                appBar: QuranAppBar(
-                  title: widget.surahs.data?.surah?[widget.number].name ??
-                      'الآيات',
-                  showBack: true,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        backgroundColor: colors.background,
+        appBar: QuranAppBar(
+          title: surahTitle,
+          showBack: true,
+        ),
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: MushafSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: MushafSpacing.md),
+              if (state is GetQuranLoading && !hasSurahList)
+                const Expanded(child: LoadingIndicator())
+              else if (state is GetQuranError && !hasSurahList)
+                Expanded(
+                  child: ErrorState(
+                    title: 'تعذّر تحميل السورة',
+                    message: state.error,
+                    onRetry: () => unawaited(mainCubit.getQuran()),
+                  ),
+                )
+              else ...[
+                SurahNameWidget(
+                  key: _headerKey,
+                  surahs: effectiveSurahs,
+                  number: widget.number,
+                  mainCubit: mainCubit,
                 ),
-                body: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SurahNameWidget(
-                        surahs: widget.surahs,
-                        number: widget.number,
-                        mainCubit: mainCubit,
-                      ),
-                      Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 8.h,
-                      ),
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: (value) {
-                          setState(() => _query = value);
-                        },
-                        style: buildTextStyle(
-                          context: context,
-                          fontSize: 14,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'ابحث في آيات السورة أو اكتب رقم آية',
-                          hintStyle: buildTextStyle(
-                            context: context,
-                            fontSize: 13,
-                            color: ColorsManager.kWhiteColor.withValues(alpha: 0.6),
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.search,
-                            color: ColorsManager.kGoldColor,
-                          ),
-                          filled: true,
-                          fillColor: ColorsManager.kSurfaceColor,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: ColorsManager.kGoldColor,
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: ColorsManager.kGoldColor,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: ColorsManager.kGoldColor,
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                      if (state is GetQuranLoading)
-                        const AdaptiveIndicator()
-                      else
-                        Expanded(
-                          child: AyatListView(
-                            mainCubit: mainCubit,
-                            number: widget.number,
-                            query: _query,
-                          ),
-                        ),
-                      SizedBox(height: 20.h),
-                    ],
+                const SizedBox(height: MushafSpacing.md),
+                SearchField(
+                  controller: _searchController,
+                  hintText: 'ابحث في آيات السورة أو اكتب رقم آية',
+                  onChanged: (value) => setState(() => _query = value),
+                  onClear: () => setState(() => _query = ''),
+                ),
+                const SizedBox(height: MushafSpacing.md),
+                Expanded(
+                  child: AyatListView(
+                    mainCubit: mainCubit,
+                    surahs: effectiveSurahs,
+                    number: widget.number,
+                    query: _query,
+                    initialAyahNumber: widget.initialAyahNumber,
+                    onBeforeAyahPlay: () {
+                      unawaited(_headerKey.currentState?.stopPlayback());
+                    },
                   ),
                 ),
-              ),
-            ),
-          );
-        },
+              ],
+            ],
+          ),
+        ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final consumer = BlocBuilder<MainCubit, MainState>(
+      builder: _buildScaffold,
+    );
+
+    if (widget.cubit != null) {
+      return BlocProvider<MainCubit>.value(
+        value: widget.cubit!,
+        child: consumer,
+      );
+    }
+
+    return BlocProvider(
+      create: (context) => MainCubit()
+        ..getQuran()
+        ..loadBookmarks(),
+      child: consumer,
     );
   }
 }

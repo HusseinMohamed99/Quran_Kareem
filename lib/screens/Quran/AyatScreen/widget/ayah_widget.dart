@@ -1,140 +1,68 @@
 part of '../../../../core/helpers/export_manager/export_manager.dart';
 
-class AyahWidget extends StatefulWidget {
+class AyahWidget extends StatelessWidget {
   const AyahWidget({
     super.key,
+    required this.mainCubit,
     required this.surahs,
     required this.index,
     required this.number,
+    this.onBeforePlay,
   });
+
+  final MainCubit mainCubit;
   final AyatModel surahs;
   final int index;
   final int number;
-
-  @override
-  State<AyahWidget> createState() => _AyahWidgetState();
-}
-
-class _AyahWidgetState extends State<AyahWidget> {
-  late AudioPlayer audioPlayer;
-
-  @override
-  void initState() {
-    super.initState();
-    audioPlayer = AudioPlayer();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    audioPlayer.dispose();
-  }
+  final VoidCallback? onBeforePlay;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w),
-          decoration: BoxDecoration(
-            color: ColorsManager.kCardColor,
-            borderRadius: const BorderRadius.all(
-              Radius.circular(10),
-            ),
-            border: Border.all(
-              color: ColorsManager.kGoldColor,
-            ),
+    final colors = context.mushafColors;
+    final surah = surahs.data?.surah?[number];
+    final ayah = surah?.ayahs?[index];
+    final surahNumber = surah?.number ?? (number + 1);
+    final ayahNumber = ayah?.numberInSurah ?? (index + 1);
+    final surahName = surah?.name ?? '';
+    final isBookmarked = mainCubit.isBookmarked(surahNumber, ayahNumber);
+    final isPlaying = mainCubit.isAyahPlaying(surahNumber, ayahNumber);
+
+    return AyahCard(
+      ayahNumber: ayahNumber,
+      text: ayah?.text ?? '',
+      isPlaying: isPlaying,
+      onPlayTap: () {
+        onBeforePlay?.call();
+        unawaited(ReadingStore.saveLastRead(surahNumber, ayahNumber));
+        unawaited(
+          mainCubit.toggleAyahAudio(
+            surahNumber: surahNumber,
+            ayahNumber: ayahNumber,
+            audioUrl: ayah?.audio ?? '',
           ),
-          child: Row(
-            children: [
-              Container(
-                alignment: Alignment.center,
-                margin: EdgeInsets.symmetric(horizontal: 5.w),
-                width: 30.w,
-                height: 30.h,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      ColorsManager.kCreamColor,
-                      ColorsManager.kGoldColor,
-                      ColorsManager.kEmeraldColor,
-                    ],
-                  ),
-                ),
-                child: Text(
-                  widget.surahs.data!.surah![widget.number].ayahs![widget.index]
-                      .numberInSurah
-                      .toString(),
-                  style: buildTextStyle(
-                    context: context,
-                    fontSize: 14,
-                    color: ColorsManager.kBlackColor,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              IconButton(
-                iconSize: 24.sp,
-                onPressed: () {
-                  setState(
-                    () {
-                      if (audioPlayer.state != PlayerState.playing) {
-                        audioPlayer.play(
-                          UrlSource(
-                            widget.surahs.data!.surah![widget.number]
-                                    .ayahs![widget.index].audio ??
-                                '',
-                          ),
-                        );
-                      } else {
-                        audioPlayer.stop();
-                      }
-                    },
-                  );
-                },
-                icon: SvgPicture.asset(
-                  audioPlayer.state == PlayerState.playing
-                      ? Assets.imagesPauseIcon
-                      : Assets.imagesPlay,
-                  width: 24.w,
-                  height: 24.h,
-                  colorFilter: const ColorFilter.mode(
-                    ColorsManager.kGoldColor,
-                    BlendMode.srcIn,
-                  ),
-                ),
-              ),
-              IconButton(
-                iconSize: 24.sp,
-                onPressed: () async {
-                  final ayah = widget.surahs.data?.surah?[widget.number]
-                      .ayahs?[widget.index];
-                  final surahName =
-                      widget.surahs.data?.surah?[widget.number].name ?? '';
-                  await SharePlus.instance.share(
-                    ShareParams(
-                      text:
-                          '﴿${ayah?.text ?? ''}﴾ — سورة $surahName، الآية ${ayah?.numberInSurah ?? ''} — من تطبيق قرآن كريم',
-                    ),
-                  );
-                },
-                icon: SvgPicture.asset(
-                  Assets.imagesShare,
-                  width: 24.w,
-                  height: 24.h,
-                ),
-              ),
-            ],
+        );
+      },
+      onShareTap: () async {
+        await SharePlus.instance.share(
+          ShareParams(
+            text:
+                '﴿${ayah?.text ?? ''}﴾ — سورة $surahName، الآية ${ayah?.numberInSurah ?? ''} — من تطبيق قرآن كريم',
           ),
-        ),
-        SizedBox(height: 10.h),
-        Text(
-          widget.surahs.data!.surah![widget.number].ayahs![widget.index].text ??
-              '',
-          textAlign: TextAlign.center,
-          style: buildTextStyle(context: context, fontSize: 22, height: 1.9),
+        );
+      },
+      extraActions: [
+        IconButton(
+          onPressed: () {
+            unawaited(ReadingStore.saveLastRead(surahNumber, ayahNumber));
+            unawaited(mainCubit.toggleBookmark(surahNumber, ayahNumber));
+          },
+          icon: Icon(
+            isBookmarked
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_border_rounded,
+            color: isBookmarked ? colors.gold : colors.textMuted,
+          ),
+          tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark',
         ),
       ],
     );
