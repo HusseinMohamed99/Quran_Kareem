@@ -59,7 +59,9 @@ class _HomeScreenState extends State<HomeScreen> {
             IconButton(
               icon: Icon(Icons.settings_outlined, color: colors.gold),
               tooltip: 'Settings',
-              onPressed: () {},
+              onPressed: () {
+                navigateTo(context, const SettingsScreen());
+              },
             ),
           ],
         ),

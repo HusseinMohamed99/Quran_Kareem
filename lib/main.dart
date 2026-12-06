@@ -12,19 +12,28 @@ import 'package:moshaf_app/shared/Network/dio_helper.dart';
 import 'package:moshaf_app/shared/audio/quran_audio_handler.dart';
 import 'package:moshaf_app/shared/bloc_observer.dart';
 import 'package:moshaf_app/shared/cubit/cubit/internet_bloc.dart';
+import 'package:moshaf_app/shared/settings/settings_cubit.dart';
+import 'package:moshaf_app/shared/settings/settings_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Initialize Firebase and set up Crashlytics error handling
   await _initializeFirebase();
 
-  // Initialize Dio helper, Bloc observer, and background audio service
+  // Initialize Dio helper, Bloc observer, background audio, and settings
   DioHelper.init();
   Bloc.observer = MyBlocObserver();
   await QuranAudioHandler.init();
+  final initialThemeMode = await SettingsStore.loadThemeMode();
+  final initialQuranTextSize = await SettingsStore.loadQuranTextSize();
   await ScreenUtil.ensureScreenSize();
 
-  runApp(const QuranKareemApp());
+  runApp(
+    QuranKareemApp(
+      initialThemeMode: initialThemeMode,
+      initialQuranTextSize: initialQuranTextSize,
+    ),
+  );
 }
 
 Future<void> _initializeFirebase() async {
@@ -45,7 +54,14 @@ Future<void> _initializeFirebase() async {
 }
 
 class QuranKareemApp extends StatelessWidget {
-  const QuranKareemApp({super.key});
+  const QuranKareemApp({
+    super.key,
+    this.initialThemeMode = ThemeMode.system,
+    this.initialQuranTextSize = SettingsStore.defaultQuranTextSize,
+  });
+
+  final ThemeMode initialThemeMode;
+  final double initialQuranTextSize;
 
   @override
   Widget build(BuildContext context) {
@@ -57,24 +73,34 @@ class QuranKareemApp extends StatelessWidget {
             return InternetCubit();
           },
         ),
+        BlocProvider(
+          create: (context) => SettingsCubit(
+            initialThemeMode: initialThemeMode,
+            initialQuranTextSize: initialQuranTextSize,
+          ),
+        ),
       ],
       child: _buildApp(),
     );
   }
 
   Widget _buildApp() {
-    return ScreenUtilInit(
-      designSize: const Size(360, 690),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (context, child) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'QURAN KAREEM',
-          theme: MushafTheme.light,
-          darkTheme: MushafTheme.dark,
-          themeMode: ThemeMode.system,
-          home: const LayoutPage(),
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, settingsState) {
+        return ScreenUtilInit(
+          designSize: const Size(360, 690),
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (context, child) {
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
+              title: 'QURAN KAREEM',
+              theme: MushafTheme.light,
+              darkTheme: MushafTheme.dark,
+              themeMode: settingsState.themeMode,
+              home: const LayoutPage(),
+            );
+          },
         );
       },
     );
