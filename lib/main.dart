@@ -14,6 +14,8 @@ import 'package:moshaf_app/shared/bloc_observer.dart';
 import 'package:moshaf_app/shared/cubit/cubit/internet_bloc.dart';
 import 'package:moshaf_app/shared/settings/settings_cubit.dart';
 import 'package:moshaf_app/shared/settings/settings_store.dart';
+import 'package:moshaf_app/shared/telemetry/sentry_config.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,12 +30,28 @@ Future<void> main() async {
   final initialQuranTextSize = await SettingsStore.loadQuranTextSize();
   await ScreenUtil.ensureScreenSize();
 
-  runApp(
-    QuranKareemApp(
-      initialThemeMode: initialThemeMode,
-      initialQuranTextSize: initialQuranTextSize,
-    ),
-  );
+  void startApp() {
+    runApp(
+      QuranKareemApp(
+        initialThemeMode: initialThemeMode,
+        initialQuranTextSize: initialQuranTextSize,
+      ),
+    );
+  }
+
+  // Only initialize Sentry when a DSN is provided via --dart-define=SENTRY_DSN=...
+  // Runs after Firebase init so Sentry chains and preserves Crashlytics handlers.
+  if (SentryConfig.isEnabled) {
+    await SentryFlutter.init(
+      (options) {
+        options.dsn = SentryConfig.dsn;
+        options.sendDefaultPii = false;
+      },
+      appRunner: startApp,
+    );
+  } else {
+    startApp();
+  }
 }
 
 Future<void> _initializeFirebase() async {

@@ -1,0 +1,73 @@
+default_platform(:android)
+
+def sentry_dart_define
+  dsn = ENV['SENTRY_DSN'].to_s.strip
+  dsn.empty? ? '' : "--dart-define=SENTRY_DSN=#{dsn}"
+end
+
+def firebase_dist_options(app_id:, artifact_type: nil, artifact_path: nil, ipa_path: nil)
+  opts = {
+    app: app_id,
+    groups: ENV.fetch('FIREBASE_APP_DIST_GROUPS', 'testers'),
+    release_notes: ENV.fetch('RELEASE_NOTES', 'New beta build')
+  }
+  creds = ENV['FIREBASE_SERVICE_CREDENTIALS'].to_s.strip
+  opts[:service_credentials_file] = creds unless creds.empty?
+  opts[:android_artifact_type] = artifact_type if artifact_type
+  opts[:android_artifact_path] = artifact_path if artifact_path
+  opts[:ipa_path] = ipa_path if ipa_path
+  opts
+end
+
+platform :android do
+  desc 'Build release APK and upload to Firebase App Distribution'
+  lane :beta do
+    sh("cd .. && flutter pub get && flutter build apk --release #{sentry_dart_define}".strip)
+    firebase_app_distribution(
+      firebase_dist_options(
+        app_id: '1:779662642359:android:73ccd29028a7e760595132',
+        artifact_type: 'APK',
+        artifact_path: 'build/app/outputs/flutter-apk/app-release.apk'
+      )
+    )
+  end
+
+  desc 'Build signed release Android App Bundle (AAB)'
+  lane :release do
+    sh("cd .. && flutter pub get && flutter build appbundle --release #{sentry_dart_define}".strip)
+  end
+end
+
+# Note: iOS signing and Firebase App Distribution require an enrolled Apple Developer
+# account and provisioning profiles (deferred manual setup for the project owner).
+platform :ios do
+  desc 'Build signed IPA and upload to Firebase App Distribution (requires Apple signing)'
+  lane :beta do
+    export_options = ENV['IOS_EXPORT_OPTIONS_PLIST'].to_s.strip
+    build_cmd = +"cd .. && flutter pub get && flutter build ipa --release #{sentry_dart_define}".strip
+    build_cmd << " --export-options-plist=#{export_options}" unless export_options.empty?
+    sh(build_cmd)
+
+    ipa = Dir['../build/ios/ipa/*.ipa'].first
+    UI.user_error!('No IPA generated in build/ios/ipa/. Verify iOS code signing.') unless ipa
+
+    firebase_app_distribution(
+      firebase_dist_options(
+        app_id: '1:779662642359:ios:b18a33a84c243ca0595132',
+        ipa_path: File.expand_path(ipa, __dir__)
+      )
+    )
+  end
+
+  desc 'Build release IPA (requires Apple signing; pass IOS_NO_CODESIGN=1 for unsigned runner)'
+  lane :release do
+    if ENV['IOS_NO_CODESIGN'] == '1'
+      sh("cd .. && flutter pub get && flutter build ios --release --no-codesign #{sentry_dart_define}".strip)
+    else
+      export_options = ENV['IOS_EXPORT_OPTIONS_PLIST'].to_s.strip
+      build_cmd = +"cd .. && flutter pub get && flutter build ipa --release #{sentry_dart_define}".strip
+      build_cmd << " --export-options-plist=#{export_options}" unless export_options.empty?
+      sh(build_cmd)
+    end
+  end
+end

@@ -1,48 +1,113 @@
-# قرآن كريم — Quran Kareem
+# القرآن الكريم — Quran Kareem
 
-تطبيق Flutter لتلاوة القرآن الكريم ودراسته والاستماع إليه: سور وآيات، مقرئين، راديو، تفسير صوتي، روايات، وفيديوهات — بهوية **Mushaf Night** (ليل زمردي + دهبي).
+A Flutter application for reading, searching, and listening to the Holy Quran, styled with the **Mushaf Noor** Light & Dark design system (`2.1.0+18`).
 
-> **English summary:** A Flutter Quran app for recitation, study, and listening — Surahs & Ayahs, reciters, live radio, audio Tafsir, Riwayat, and videos — with a "Mushaf Night" emerald-night + gold identity. Firebase is already configured in this repo. The code was **not compiled or tested in this environment** (no Flutter SDK here); the first build runs on the maintainer's machine.
+## Features
 
-## المميزات
+- **Mushaf Noor Light & Dark Themes**: Warm parchment & emerald-gold palette in Light mode paired with deep sapphire-gold night reading in Dark mode, switchable across Light / Dark / System.
+- **Surah & Ayah Reading**: Complete 114-surah index with Arabic/numeric search (supporting Western and Eastern/Persian numerals), in-surah ayah text & number search, adjustable Quran font size, ayah audio playback, ayah sharing, **bookmarks**, and **last-read** tracking.
+- **Audio & Background Playback**: Background audio service with lock-screen & notification controls (`audio_service`) across full surah recitations, **Reciters** (favorites filter + playable moshaf selections), **Radio** station list & player, and **Tafasir** audio list & player.
+- **Riwayat & Videos**: Browse Quranic riwayat with detail sheets, and watch reciter videos with cached thumbnails, in-screen player controls, and formatted sharing.
+- **Settings & Update Checks**: Theme selector, live Quran text-size slider, About/version info, and Firebase Remote Config update prompts (optional & force update).
+- **Observability**: Firebase Crashlytics in release builds plus opt-in Sentry error reporting configured strictly at build time via `--dart-define=SENTRY_DSN=...`.
 
-- **المصحف:** قايمة السور مع البحث **باسم السورة أو رقمها** (الأرقام العربية المشرقية ١٢٣ شغالة)، وقراية الآيات بتلاوة الشيخ مشاري العفاسي.
-- **بحث جوه السورة:** ابحث في آيات السورة بالنص، أو اكتب **رقم آية** عشان توصلها على طول.
-- **مشاركة آية:** شارك أي آية بنص منسّق: ﴿النص﴾ — سورة كذا، الآية رقم كذا — من تطبيق قرآن كريم.
-- **المقرئين:** قايمة مقرئين من mp3quran.net، مع **مفضلة** (نجمة دهبي) وفلتر "المفضلة فقط" — والمفضلة **محفوظة بشكل دائم** بـ `shared_preferences`، فبتفضل موجودة بعد إغلاق التطبيق.
-- **راديو:** إذاعات قرآن لايف.
-- **تفسير:** تفسير صوتي مع تنقّل بين السور.
-- **روايات وفيديوهات:** عرض روايات مختلفة لنص القرآن، وقايمة فيديوهات.
-- **تحديثات:** فحص تحديث عند البداية عن طريق Firebase Remote Config.
+## Tech Stack
 
-## التقنية
+- **Flutter / Dart**: SDK `^3.8.0` (`package: moshaf_app`, Android/iOS ID `com.hsmsoftware.qurankareem`)
+- **State Management**: `flutter_bloc` / `bloc` (`MainCubit`, `InternetBloc`, `SettingsCubit`)
+- **Backend & Telemetry**: `dio`, `firebase_core`, `firebase_crashlytics`, `firebase_remote_config`, `sentry_flutter`
+- **Media & Persistence**: `audioplayers`, `audio_service`, `video_player`, `shared_preferences`, `sqflite`
 
-- Flutter + Dart (SDK `^3.8.0`)، BLoC/Cubit، Dio، `audioplayers` + `audio_service`.
-- مصادر البيانات: `mp3quran.net/api/v3` (سور، راديو، روايات، تفسير، فيديوهات، مقرئين) و `api.alquran.cloud` (نص القرآن — تلاوة ar.alafasy).
-- Firebase: Core + Analytics + Crashlytics + Remote Config — **موجودة أصلًا في الريبو** (`firebase_options.dart`)، ومفيش مشروع Firebase جديد مطلوب.
-- `shared_preferences` (من 2.0.1) لحفظ مفضلة المقرئين بشكل دائم.
+---
 
-## التشغيل
+## Getting Started & Local Development
 
 ```bash
 flutter pub get
-flutter run
-```
-
-والتستات:
-
-```bash
+flutter analyze --fatal-infos
 flutter test
 ```
 
-## ملاحظات صريحة — اقراها قبل أول build
+### Running & Building with Sentry
 
-- **الكود لم يُكومبايل أو يُختبر هنا** — مفيش Flutter SDK في بيئة التطوير دي. أول `flutter pub get` + `flutter run` + `flutter test` عند حسين، ولو الـ build ضرب يبعت نص الـ error زي ما هو.
-- **الـ package id الجديد:** `com.hsmsoftware.qurankareem` في كل المنصات (Android applicationId + namespace، و iOS/macOS bundle id، و Linux application id). اسم باكدج Dart (`moshaf_app`) زي ما هو.
+Sentry stays **completely disabled** unless a non-empty `SENTRY_DSN` is passed via `--dart-define`:
 
-- **Firebase بعد تغيير الـ package id (اتعمل 2026-12-03):** اتسجّل تطبيق Android جديد (`com.hsmsoftware.qurankareem`, App ID `1:779662642359:android:73ccd29028a7e760595132`) وتطبيق iOS جديد (نفس الـ bundle id, App ID `1:779662642359:ios:b18a33a84c243ca0595132`) في مشروع `qurankareem-7094c`، واتحذف التطبيقين القدام (`com.Dev.quranKareem` و `com.example.moshafApp`) — الحذف النهائي بعد 30 يوم. ملفات Firebase في الريبو اتجدّدت (`firebase_options.dart` و `google-services.json` و `GoogleService-Info.plist` — الأخير ماكانش موجود في الريبو أصلًا واتضاف دلوقتي مع ربطه في مشروع Xcode عشان يتضمّن في الـ bundle). كمان حساب `hussein.mohamed.software@gmail.com` بقى Owner على المشروع (الحساب التاني `husseinhtm99@gmail.com` لسه Owner ومتشالش).
-- الروابط القديمة لريبو `Moshaf_App` و APK نسخة `v1.0.0` اتشالت من الـ README ده.
+```bash
+# Run locally without Sentry
+flutter run
 
-## الإصدار
+# Build Android APK / App Bundle with Sentry enabled
+flutter build apk --release --dart-define=SENTRY_DSN="https://<key>@<org>.ingest.sentry.io/<project>"
+flutter build appbundle --release --dart-define=SENTRY_DSN="https://<key>@<org>.ingest.sentry.io/<project>"
 
-**2.0.1+17** — تحويل كامل على 4 مراحل: أساس (https + Dio موحّد + حراسة null + dispose للمشغلات)، هوية Mushaf Night، فيتشرز البحث والمفضلة والمشاركة، وتنضيف وتوثيق — وبعدها حفظ المفضلة بشكل دائم بـ `shared_preferences`. وبعدها تغيير الـ package id لـ `com.hsmsoftware.qurankareem`.
+# Build iOS without code signing (unsigned archive/runner)
+flutter build ios --release --no-codesign --dart-define=SENTRY_DSN="https://<key>@<org>.ingest.sentry.io/<project>"
+```
+
+When Firebase initializes in release mode, Crashlytics `FlutterError` and `PlatformDispatcher` handlers are registered first, and `SentryFlutter.init` chains them so both telemetry backends receive uncaught release errors whenever `SENTRY_DSN` is supplied.
+
+---
+
+## Firebase Remote Config
+
+The app checks two Remote Config string parameters at startup (with the installed app version as the in-app default when offline):
+
+| Key | Description | Example Value | Behavior |
+| --- | --- | --- | --- |
+| `latest_version` | Latest store release version (`MAJOR.MINOR.PATCH`). | `"2.1.0"` | Shows a dismissible optional update dialog if installed version is older. |
+| `min_supported_version` | Minimum required version (`MAJOR.MINOR.PATCH`). | `"2.0.0"` | Shows a non-dismissible force-update dialog if installed version is older. |
+
+---
+
+## CI / CD & Fastlane
+
+### GitHub Actions
+
+- **Pull Requests (`.github/workflows/ci.yml`)**: Runs `flutter pub get`, `flutter analyze --fatal-infos`, and `flutter test` on every PR.
+- **Master Builds (`.github/workflows/build.yml`)**: On pushes to `master`, builds an Android AAB (`build/app/outputs/bundle/release/app-release.aab`) and an unsigned iOS IPA (`build/ios/ipa/QuranKareem-unsigned.ipa`) and uploads both as workflow artifacts. Uses `secrets.SENTRY_DSN` if configured in repository secrets.
+
+### Fastlane
+
+Fastlane configurations live in `fastlane/` (`Pluginfile` installs `fastlane-plugin-firebase_app_distribution`):
+
+```bash
+# First-time plugin install
+bundle exec fastlane install_plugins # or: fastlane install_plugins
+
+# Android beta -> builds release APK and uploads to Firebase App Distribution
+FIREBASE_SERVICE_CREDENTIALS="/path/to/service-account.json" \
+  FIREBASE_APP_DIST_GROUPS="testers" \
+  SENTRY_DSN="https://..." \
+  fastlane android beta
+
+# Android release -> builds signed release AAB (requires local android/key.properties)
+SENTRY_DSN="https://..." fastlane android release
+
+# iOS release unsigned runner (no Apple Developer account required)
+IOS_NO_CODESIGN=1 fastlane ios release
+
+# iOS beta & signed IPA (deferred until Apple Developer account & signing are set up)
+fastlane ios beta
+```
+
+---
+
+## Manual Setup Required by the Repository Owner
+
+The items below require private credentials, console configuration, or paid accounts and are intentionally excluded from git:
+
+1. **Sentry Project & DSN**:
+   - Create a Flutter project in Sentry and copy its DSN.
+   - Add `SENTRY_DSN` to **GitHub Actions secrets** (`Settings > Secrets and variables > Actions`) so CI release builds enable Sentry, and pass `--dart-define=SENTRY_DSN=...` for local release builds.
+2. **Firebase Remote Config Parameters**:
+   - Open Firebase Console (`qurankareem-7094c`) -> **Remote Config**.
+   - Create and publish string parameters `latest_version` (e.g., `"2.1.0"`) and `min_supported_version` (e.g., `"2.0.0"`).
+3. **Firebase App Distribution Tester Group & Service Account**:
+   - In Firebase Console -> **App Distribution**, create a tester group named `testers` (or set `FIREBASE_APP_DIST_GROUPS` to your group alias) and invite testers.
+   - Generate a Google Cloud service-account JSON key with the *Firebase App Distribution Admin* role, keep it **outside the repository**, and pass its path via `FIREBASE_SERVICE_CREDENTIALS` when running `fastlane android beta`.
+4. **Android Release Signing (`android/key.properties`)**:
+   - Place your Play upload keystore and `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) locally outside version control before uploading signed AABs to Google Play.
+5. **iOS Signing & iOS App Distribution (Deferred)**:
+   - The owner does not currently have an Apple Developer Program account. Once enrolled:
+     - Configure Signing & Capabilities (`Team` and `com.hsmsoftware.qurankareem` provisioning profile) in `ios/Runner.xcworkspace`.
+     - Create an `ExportOptions.plist` (kept outside git or passed via `IOS_EXPORT_OPTIONS_PLIST`) and register iOS tester UDIDs for Ad Hoc `fastlane ios beta` distribution.
