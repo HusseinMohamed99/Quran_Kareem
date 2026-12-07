@@ -65,6 +65,15 @@
     .honest{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
     .honest div{text-align:center;padding:18px 10px;border:1px solid var(--line);border-radius:20px;background:rgba(212,169,78,.07);font-weight:900}
     footer{padding:34px 0 46px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .feature-banner{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;background:radial-gradient(circle at 88% -20%,rgba(212,169,78,.35),transparent 22rem),linear-gradient(135deg,#14352a,#0c1b16);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin:0 0 16px;overflow:hidden}
+    .feature-banner .fb-brand{display:flex;align-items:center;gap:16px}
+    .feature-banner .fb-icon{width:84px;height:84px;border-radius:22px;box-shadow:var(--shadow)}
+    .feature-banner h3{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.2}
+    .feature-banner p{margin:6px 0 0;color:#e8dfc9;font-size:18px}
+    .feature-banner .fb-phones{display:flex;gap:12px;align-items:flex-end}
+    .feature-banner .fb-phones img{width:118px;border-radius:20px;border:3px solid rgba(245,238,221,.25);box-shadow:var(--shadow)}
+    .feature-banner .fb-phones img:nth-child(2){width:138px}
+    @media(max-width:860px){.feature-banner{grid-template-columns:1fr}.feature-banner .fb-phones{justify-content:center}}
     @media(max-width:860px){.hero,.split{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.honest{grid-template-columns:1fr 1fr}.phone{transform:none}.nav{display:none}}
     @media(max-width:560px){.cards,.honest{grid-template-columns:1fr}h1{font-size:48px}.shot-card{flex:0 0 220px}}
   </style>
@@ -191,6 +200,20 @@
 
       <section id="about">
         <h2 class="section-title">لمحة عن هذا التطبيق</h2>
+        <div class="feature-banner">
+          <div>
+            <div class="fb-brand">
+              <img class="fb-icon" src="assets/app-icon.png" alt="أيقونة تطبيق قرآن كريم" />
+              <h3>قرآن كريم</h3>
+            </div>
+            <p>رفيقك للقراءة والاستماع — مصحف وتلاوة وقرّاء وإذاعة وتفاسير في مكان واحد.</p>
+          </div>
+          <div class="fb-phones">
+            <img src="assets/screenshots/02-moshaf.png" alt="قائمة السور في تطبيق قرآن كريم" />
+            <img src="assets/screenshots/01-home.png" alt="الشاشة الرئيسية لتطبيق قرآن كريم" />
+            <img src="assets/screenshots/03-ayat.png" alt="شاشة قراءة الآيات في تطبيق قرآن كريم" />
+          </div>
+        </div>
         <div class="panel dark">
           <p>قرآن كريم تطبيق مجاني للقراءة والاستماع إلى القرآن الكريم، يجمع المصحف والتلاوة والقرّاء والإذاعة والتفاسير والروايات والفيديوهات في مكان واحد، بواجهة عربية هادئة ومظهر فاتح وداكن.</p>
           <p>بدون إعلانات، وبدون تسجيل أو حساب، وعلاماتك المرجعية وإعداداتك محفوظة على جهازك.</p>
