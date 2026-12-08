@@ -211,7 +211,7 @@ void main() {
 
       final card = tester.widget<AyahCard>(find.byType(AyahCard).first);
       expect(card.fontSize, 28.0);
-      expect(find.byTooltip('Share surah'), findsOneWidget);
+      expect(find.byTooltip('مشاركة السورة'), findsOneWidget);
     });
 
     testWidgets('RecitersScreen and RadioScreen expose share entry points',
