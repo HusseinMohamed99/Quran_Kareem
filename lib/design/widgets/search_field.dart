@@ -90,7 +90,7 @@ class _SearchFieldState extends State<SearchField> {
             ? IconButton(
                 onPressed: _handleClear,
                 icon: Icon(Icons.close_rounded, color: colors.textMuted),
-                tooltip: 'Clear',
+                tooltip: 'مسح',
               )
             : null,
         border: OutlineInputBorder(

@@ -44,7 +44,7 @@ class RecitersDetailsScreen extends StatelessWidget {
                   if (reciter != null)
                     IconButton(
                       icon: Icon(Icons.share_rounded, color: colors.gold),
-                      tooltip: 'Share reciter',
+                      tooltip: 'مشاركة القارئ',
                       onPressed: () async {
                         await SharePlus.instance.share(
                           ShareParams(

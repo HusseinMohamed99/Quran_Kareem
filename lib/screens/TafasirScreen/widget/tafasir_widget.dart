@@ -54,7 +54,7 @@ class TafasirWidget extends StatelessWidget {
                     color: hasPrev ? colors.gold : colors.textMuted,
                     size: 30,
                   ),
-                  tooltip: 'Previous tafsir',
+                  tooltip: 'التفسير السابق',
                 ),
                 const SizedBox(width: MushafSpacing.md),
                 IconButton(
@@ -82,7 +82,7 @@ class TafasirWidget extends StatelessWidget {
                     color: hasNext ? colors.gold : colors.textMuted,
                     size: 30,
                   ),
-                  tooltip: 'Next tafsir',
+                  tooltip: 'التفسير التالي',
                 ),
               ],
             ),

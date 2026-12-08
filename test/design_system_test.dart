@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moshaf_app/design/design.dart';
+import 'package:shimmer/shimmer.dart';
 
 Widget _wrapWithApp({
   required Widget child,
@@ -183,5 +184,14 @@ void main() {
       expect(find.text('Al-Fatihah'), findsOneWidget);
       expect(find.text('العفاسي'), findsOneWidget);
     });
+    testWidgets('LoadingIndicator renders Arabic shimmer skeleton', (tester) async {
+      await tester.pumpWidget(
+        _wrapWithApp(child: const LoadingIndicator(message: 'جاري التحميل')),
+      );
+      expect(find.byType(Shimmer), findsOneWidget);
+      expect(find.text('جاري التحميل'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
   });
 }

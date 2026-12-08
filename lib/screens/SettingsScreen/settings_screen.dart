@@ -192,7 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: MushafSpacing.md),
                   _SectionCard(
                     title: 'حول التطبيق',
-                    subtitle: 'Quran Kareem — مصحف نور',
+                    subtitle: 'قرآن كريم',
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

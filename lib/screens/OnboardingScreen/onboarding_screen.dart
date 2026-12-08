@@ -17,7 +17,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
 
   static const List<_OnboardingPageData> _pages = [
     _OnboardingPageData(
-      title: 'القرآن الكريم • Quran Kareem',
+      title: 'القرآن الكريم',
       arabicAccent: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
       description:
           'رفيقك اليومي لتلاوة القرآن الكريم وتدبّر آياته بتصميم هادئ ومريح للعين ليلاً ونهاراً.',
