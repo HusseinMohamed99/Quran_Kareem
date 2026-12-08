@@ -232,14 +232,14 @@ void main() {
         _wrapWithSettings(tester, RecitersScreen(cubit: mainCubit)),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Share reciter'), findsOneWidget);
+      expect(find.byTooltip('مشاركة القارئ'), findsOneWidget);
 
       mainCubit.emit(GetRadioSuccess());
       await tester.pumpWidget(
         _wrapWithSettings(tester, RadioScreen(cubit: mainCubit)),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Share station'), findsOneWidget);
+      expect(find.byTooltip('مشاركة المحطة'), findsOneWidget);
     });
   });
 }
