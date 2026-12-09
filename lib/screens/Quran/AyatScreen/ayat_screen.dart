@@ -180,6 +180,13 @@ class _AyatScreenState extends State<AyatScreen> {
                           onSelected: (_) =>
                               unawaited(mainCubit.setPlaybackSpeed(speed)),
                         ),
+                      for (final entry in MainCubit.textEditions.entries)
+                        ChoiceChip(
+                          label: Text('النص: ${entry.value}'),
+                          selected: MainCubit.textEdition == entry.key,
+                          onSelected: (_) =>
+                              unawaited(mainCubit.setTextEdition(entry.key)),
+                        ),
                       for (final entry in MainCubit.ayahReciters.entries)
                         ChoiceChip(
                           label: Text('القارئ: ${entry.value}'),
