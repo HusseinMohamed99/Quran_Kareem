@@ -71,7 +71,7 @@ class _QuranSearchViewState extends State<QuranSearchView> {
               onRetry: () => unawaited(cubit.getQuran()),
             );
           }
-          return const LoadingIndicator(subtitle: 'جاري تجهيز البحث...');
+          return const LoadingIndicator(message: 'جاري تجهيز البحث...');
         }
         if (_query.trim().length < 2) {
           return const EmptyState(
