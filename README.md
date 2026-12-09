@@ -1,6 +1,6 @@
 # القرآن الكريم — Quran Kareem
 
-A Flutter application for reading, searching, and listening to the Holy Quran, styled with a Light & Dark design system (`2.1.0+18`).
+A Flutter application for reading, searching, and listening to the Holy Quran, styled with a Light & Dark design system (`2.2.0+19`).
 
 ## Features
 
@@ -111,3 +111,17 @@ The items below require private credentials, console configuration, or paid acco
    - The owner does not currently have an Apple Developer Program account. Once enrolled:
      - Configure Signing & Capabilities (`Team` and `com.hsmsoftware.qurankareem` provisioning profile) in `ios/Runner.xcworkspace`.
      - Create an `ExportOptions.plist` (kept outside git or passed via `IOS_EXPORT_OPTIONS_PLIST`) and register iOS tester UDIDs for Ad Hoc `fastlane ios beta` distribution.
+
+
+## What's new in 2.2.0
+
+- Arabic-only interface with shimmer loading skeletons.
+- Full-Quran ayah text search (diacritic-insensitive).
+- Written tafsir (التفسير الميسر) per ayah.
+- Khatma plan and tracking with daily wird and streak.
+- Hifz mode: hide ayah text and repeat ayah audio.
+- Offline full-surah audio downloads.
+- Ayah of the day, reading stats, quick navigation by juz or surah/ayah.
+- Night reading mode, playback speed, and sleep timer.
+- Colored bookmarks with personal notes.
+- Production crash fix for late cubit emits.
