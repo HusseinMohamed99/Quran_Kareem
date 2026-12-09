@@ -16,6 +16,15 @@ class MainCubit extends Cubit<MainState> {
 
   static MainCubit get(BuildContext context) => BlocProvider.of(context);
 
+  /// Screens own their cubit, so async work can finish after the screen —
+  /// and this cubit — is closed. Dropping late emits here prevents the
+  /// production "Cannot emit new states after calling close" crash.
+  @override
+  void emit(MainState state) {
+    if (isClosed) return;
+    super.emit(state);
+  }
+
   final QuranAudioHandler? _audioHandler;
   QuranAudioHandler? get _handler => _audioHandler ?? QuranAudioHandler.instance;
 
