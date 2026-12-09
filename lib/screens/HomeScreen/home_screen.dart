@@ -103,6 +103,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
                 _HomeBannerCard(),
                 const SizedBox(height: MushafSpacing.md),
+                GoldButton(
+                  label: 'ختمة القرآن وتتبع التقدم',
+                  icon: Icons.track_changes_rounded,
+                  expanded: true,
+                  onPressed: () {
+                    navigateTo(context, const KhatmaView());
+                  },
+                ),
+                const SizedBox(height: MushafSpacing.md),
                 GridItemList(onReturnFromNavigation: _loadLastRead),
                 const SizedBox(height: MushafSpacing.lg),
               ],
