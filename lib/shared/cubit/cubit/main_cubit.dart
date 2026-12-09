@@ -703,6 +703,44 @@ class MainCubit extends Cubit<MainState> {
     );
   }
 
+  /// Continuous recitation queue: ayah by ayah with highlight + auto-next.
+  List<({int surah, int ayah, String url})> _recitationQueue = const [];
+  int _recitationIndex = -1;
+  bool get isContinuousRecitation => _recitationIndex >= 0;
+
+  Future<void> startContinuousRecitation(
+    List<({int surah, int ayah, String url})> queue, {
+    int startIndex = 0,
+  }) async {
+    if (queue.isEmpty) return;
+    _recitationQueue = queue;
+    _recitationIndex = startIndex.clamp(0, queue.length - 1);
+    final item = _recitationQueue[_recitationIndex];
+    await toggleAyahAudio(
+      surahNumber: item.surah,
+      ayahNumber: item.ayah,
+      audioUrl: item.url,
+    );
+  }
+
+  void _advanceRecitation() {
+    if (_recitationIndex < 0) return;
+    _recitationIndex++;
+    if (_recitationIndex >= _recitationQueue.length) {
+      _recitationIndex = -1;
+      _recitationQueue = const [];
+      return;
+    }
+    final item = _recitationQueue[_recitationIndex];
+    unawaited(
+      toggleAyahAudio(
+        surahNumber: item.surah,
+        ayahNumber: item.ayah,
+        audioUrl: item.url,
+      ),
+    );
+  }
+
   /// Listening speed for ayah audio (0.75x - 1.5x).
   double playbackSpeed = 1;
 
@@ -746,6 +784,7 @@ class MainCubit extends Cubit<MainState> {
         _playingAyahUrl = null;
         _handler?.clearSession();
         emit(AyahAudioUpdated());
+        _advanceRecitation();
       });
       return _ayahPlayer!;
     }
@@ -763,6 +802,7 @@ class MainCubit extends Cubit<MainState> {
       _playingAyahUrl = null;
       _handler?.clearSession();
       emit(AyahAudioUpdated());
+      _advanceRecitation();
     });
     return player;
   }
@@ -771,6 +811,8 @@ class MainCubit extends Cubit<MainState> {
       playingSurahNumber == surahNumber && playingAyahNumber == ayahNumber;
 
   Future<void> stopAyahAudio() async {
+    _recitationIndex = -1;
+    _recitationQueue = const [];
     if (playingAyahNumber == null && playingSurahNumber == null) return;
     playingSurahNumber = null;
     playingAyahNumber = null;
