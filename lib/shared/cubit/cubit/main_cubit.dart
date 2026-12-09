@@ -638,10 +638,24 @@ class MainCubit extends Cubit<MainState> {
   int? playingAyahNumber;
   String? _playingAyahUrl;
 
+  /// Hifz mode: how many times a single ayah repeats before stopping.
+  int ayahRepeatCount = 1;
+  int _ayahRepeatsLeft = 0;
+
+  void setAyahRepeatCount(int count) {
+    ayahRepeatCount = count.clamp(1, 20);
+    emit(AyahAudioUpdated());
+  }
+
   AudioPlayer _ensureAyahPlayer() {
     if (_ayahPlayer != null) {
       _ayahCompleteSub ??= _ayahPlayer!.onPlayerComplete.listen((_) {
         if (isClosed) return;
+        if (_ayahRepeatsLeft > 1 && _playingAyahUrl != null) {
+          _ayahRepeatsLeft--;
+          unawaited(_ayahPlayer!.play(UrlSource(_playingAyahUrl!)));
+          return;
+        }
         playingSurahNumber = null;
         playingAyahNumber = null;
         _playingAyahUrl = null;
@@ -654,6 +668,11 @@ class MainCubit extends Cubit<MainState> {
     _ayahPlayer = player;
     _ayahCompleteSub = player.onPlayerComplete.listen((_) {
       if (isClosed) return;
+      if (_ayahRepeatsLeft > 1 && _playingAyahUrl != null) {
+        _ayahRepeatsLeft--;
+        unawaited(player.play(UrlSource(_playingAyahUrl!)));
+        return;
+      }
       playingSurahNumber = null;
       playingAyahNumber = null;
       _playingAyahUrl = null;
@@ -702,6 +721,7 @@ class MainCubit extends Cubit<MainState> {
     playingSurahNumber = surahNumber;
     playingAyahNumber = ayahNumber;
     _playingAyahUrl = audioUrl;
+    _ayahRepeatsLeft = ayahRepeatCount;
     if (!isClosed) emit(AyahAudioUpdated());
     await player.play(UrlSource(audioUrl));
     _handler?.updateSession(
