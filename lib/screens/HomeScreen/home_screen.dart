@@ -135,6 +135,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 const SizedBox(height: MushafSpacing.md),
+                GoldButton(
+                  label: 'التنقل السريع: جزء أو سورة وآية',
+                  icon: Icons.explore_rounded,
+                  expanded: true,
+                  onPressed: () {
+                    navigateTo(context, const QuickNavigationView());
+                  },
+                ),
+                const SizedBox(height: MushafSpacing.md),
                 GridItemList(onReturnFromNavigation: _loadLastRead),
                 const SizedBox(height: MushafSpacing.lg),
               ],
