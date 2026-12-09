@@ -6,6 +6,7 @@ import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
 import 'package:moshaf_app/design/design.dart';
 import 'package:moshaf_app/shared/cubit/cubit/main_state.dart';
 import 'package:moshaf_app/shared/quran_search.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 /// Full-Quran ayah text search. Tapping a result opens that surah at the ayah
 /// through [onOpenAyah] (surah index + ayah number), supplied by Home so this
@@ -21,7 +22,45 @@ class QuranSearchView extends StatefulWidget {
 
 class _QuranSearchViewState extends State<QuranSearchView> {
   final TextEditingController _controller = TextEditingController();
+  final SpeechToText _speech = SpeechToText();
   String _query = '';
+  bool _listening = false;
+
+  Future<void> _toggleVoiceSearch() async {
+    if (_listening) {
+      await _speech.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    final available = await _speech.initialize(
+      onStatus: (status) {
+        if (status == 'done' && mounted) {
+          setState(() => _listening = false);
+        }
+      },
+      onError: (_) {
+        if (mounted) setState(() => _listening = false);
+      },
+    );
+    if (!available) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('البحث الصوتي غير متاح على هذا الجهاز')),
+      );
+      return;
+    }
+    setState(() => _listening = true);
+    await _speech.listen(
+      listenOptions: SpeechListenOptions(localeId: 'ar_EG'),
+      onResult: (result) {
+        if (!mounted) return;
+        setState(() {
+          _query = result.recognizedWords;
+          _controller.text = result.recognizedWords;
+        });
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -43,10 +82,28 @@ class _QuranSearchViewState extends State<QuranSearchView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SearchField(
-                  controller: _controller,
-                  hintText: 'ابحث عن كلمة أو جزء من آية',
-                  onChanged: (value) => setState(() => _query = value),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SearchField(
+                        controller: _controller,
+                        hintText: 'ابحث عن كلمة أو جزء من آية',
+                        onChanged: (value) =>
+                            setState(() => _query = value),
+                      ),
+                    ),
+                    const SizedBox(width: MushafSpacing.sm),
+                    IconButton(
+                      onPressed: _toggleVoiceSearch,
+                      icon: Icon(
+                        _listening
+                            ? Icons.mic_rounded
+                            : Icons.mic_none_rounded,
+                        color: _listening ? Colors.red : colors.gold,
+                      ),
+                      tooltip: 'بحث صوتي',
+                    ),
+                  ],
                 ),
                 const SizedBox(height: MushafSpacing.md),
                 Expanded(child: _buildResults(context)),

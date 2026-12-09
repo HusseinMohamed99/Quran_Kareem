@@ -4,6 +4,7 @@ import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
 import 'package:moshaf_app/design/design.dart';
 import 'package:moshaf_app/features/ayah_of_the_day/data/ayah_of_the_day.dart';
 import 'package:moshaf_app/shared/cubit/cubit/main_state.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Home card with today's ayah, tap to open it, share as text.
@@ -22,6 +23,19 @@ class AyahOfTheDayCard extends StatelessWidget {
           final result =
               ayahOfTheDay(MainCubit.get(context).ayatModel, DateTime.now());
           if (result == null) return const SizedBox.shrink();
+          // Keep the home-screen widget in sync with today's ayah.
+          HomeWidget.saveWidgetData<String>(
+            'ayah_text',
+            result.ayah.text ?? '',
+          );
+          HomeWidget.saveWidgetData<String>(
+            'ayah_ref',
+            '${result.surahName} • الآية ${result.ayah.numberInSurah ?? ''}',
+          );
+          HomeWidget.updateWidget(
+            androidName: 'AyahWidgetProvider',
+            iOSName: 'AyahWidget',
+          );
           return Material(
             color: colors.card,
             shape: RoundedRectangleBorder(
