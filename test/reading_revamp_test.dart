@@ -38,6 +38,11 @@ class _FakeAudioPlayer implements AudioPlayer {
   }
 
   @override
+  Future<void> setPlaybackRate(double playbackRate) async {
+    events.add('rate:$playbackRate');
+  }
+
+  @override
   Future<void> dispose() async {
     events.add('dispose');
     await _completeController.close();
@@ -213,8 +218,10 @@ void main() {
       expect(player.events, [
         'stop',
         'play:https://example.com/1.mp3',
+        'rate:1.0',
         'stop',
         'play:https://example.com/2.mp3',
+        'rate:1.0',
       ]);
 
       await cubit.toggleAyahAudio(

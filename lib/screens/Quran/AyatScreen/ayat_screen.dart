@@ -131,30 +131,48 @@ class _AyatScreenState extends State<AyatScreen> {
                   onClear: () => setState(() => _query = ''),
                 ),
                 const SizedBox(height: MushafSpacing.md),
-                Row(
-                  children: [
-                    FilterChip(
-                      label: const Text('وضع الحفظ: إخفاء النص'),
-                      selected: _hifzMode,
-                      onSelected: (value) =>
-                          setState(() => _hifzMode = value),
-                    ),
-                    const SizedBox(width: MushafSpacing.sm),
-                    Expanded(
-                      child: Wrap(
-                        spacing: MushafSpacing.sm,
-                        children: [
-                          for (final count in const [1, 3, 5, 10])
-                            ChoiceChip(
-                              label: Text('تكرار ×$count'),
-                              selected: mainCubit.ayahRepeatCount == count,
-                              onSelected: (_) =>
-                                  mainCubit.setAyahRepeatCount(count),
-                            ),
-                        ],
+                SizedBox(
+                  height: 40,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: <Widget>[
+                      FilterChip(
+                        label: const Text('وضع الحفظ: إخفاء النص'),
+                        selected: _hifzMode,
+                        onSelected: (value) =>
+                            setState(() => _hifzMode = value),
                       ),
-                    ),
-                  ],
+                      for (final count in const [1, 3, 5, 10])
+                        ChoiceChip(
+                          label: Text('تكرار ×$count'),
+                          selected: mainCubit.ayahRepeatCount == count,
+                          onSelected: (_) =>
+                              mainCubit.setAyahRepeatCount(count),
+                        ),
+                      for (final speed in const [0.75, 1.0, 1.25, 1.5])
+                        ChoiceChip(
+                          label: Text('سرعة ×$speed'),
+                          selected: mainCubit.playbackSpeed == speed,
+                          onSelected: (_) =>
+                              unawaited(mainCubit.setPlaybackSpeed(speed)),
+                        ),
+                      for (final minutes in const [0, 15, 30, 60])
+                        ChoiceChip(
+                          label: Text(
+                            minutes == 0
+                                ? 'مؤقت النوم: إيقاف'
+                                : 'نوم بعد $minutes دقيقة',
+                          ),
+                          selected: mainCubit.sleepTimerMinutes == minutes,
+                          onSelected: (_) =>
+                              mainCubit.setSleepTimer(minutes),
+                        ),
+                    ]
+                        .expand(
+                          (chip) => [chip, const SizedBox(width: 8)],
+                        )
+                        .toList(),
+                  ),
                 ),
                 if (_nightMode) ...[
                   const SizedBox(height: MushafSpacing.sm),
