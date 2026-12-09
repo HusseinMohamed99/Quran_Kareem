@@ -142,6 +142,30 @@ class _AyatScreenState extends State<AyatScreen> {
                         onSelected: (value) =>
                             setState(() => _hifzMode = value),
                       ),
+                      FilterChip(
+                        label: const Text('تلاوة متصلة مع التظليل'),
+                        selected: mainCubit.isContinuousRecitation,
+                        onSelected: (value) {
+                          if (!value) {
+                            unawaited(mainCubit.stopAyahAudio());
+                            return;
+                          }
+                          final surah = effectiveSurahs.data?.surah?[
+                              widget.number];
+                          final queue = <({int surah, int ayah, String url})>[
+                            for (final ayah in surah?.ayahs ?? const [])
+                              (
+                                surah: surah?.number ?? widget.number + 1,
+                                ayah: ayah.numberInSurah ?? 1,
+                                url: mainCubit
+                                    .ayahAudioUrlFor(ayah.audio ?? ''),
+                              ),
+                          ];
+                          unawaited(
+                            mainCubit.startContinuousRecitation(queue),
+                          );
+                        },
+                      ),
                       for (final count in const [1, 3, 5, 10])
                         ChoiceChip(
                           label: Text('تكرار ×$count'),

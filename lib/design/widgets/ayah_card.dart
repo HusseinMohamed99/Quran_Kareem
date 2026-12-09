@@ -38,7 +38,9 @@ class AyahCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(MushafSpacing.md),
       decoration: BoxDecoration(
-        color: colors.card,
+        color: isPlaying
+            ? colors.gold.withValues(alpha: 0.14)
+            : colors.card,
         borderRadius: MushafRadius.borderLg,
         border: Border.all(
           color: isPlaying ? colors.gold : (accentColor ?? colors.border),

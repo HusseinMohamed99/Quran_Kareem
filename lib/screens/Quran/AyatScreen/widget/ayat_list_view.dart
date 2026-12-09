@@ -84,6 +84,30 @@ class _AyatListViewState extends State<AyatListView> {
 
     _scrollToInitialAyahIfNeeded(allAyahs, indices);
 
+    // Auto-scroll to the highlighted ayah during continuous recitation.
+    final playingAyah = widget.mainCubit.playingAyahNumber;
+    if (widget.mainCubit.isContinuousRecitation &&
+        playingAyah != null &&
+        allAyahs != null) {
+      final pos = indices.indexWhere(
+        (idx) => allAyahs[idx].numberInSurah == playingAyah,
+      );
+      if (pos > 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_scrollController.hasClients) return;
+          final offset = (pos * 170.0).clamp(
+            0.0,
+            _scrollController.position.maxScrollExtent,
+          );
+          _scrollController.animateTo(
+            offset,
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeInOut,
+          );
+        });
+      }
+    }
+
     return ListView.separated(
       controller: _scrollController,
       padding: const EdgeInsets.only(bottom: MushafSpacing.lg),
