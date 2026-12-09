@@ -109,6 +109,20 @@ class _AyahWidgetState extends State<AyahWidget> {
         IconButton(
           onPressed: () {
             unawaited(
+              showShareAyahImageSheet(
+                context,
+                ayahText: ayah?.text ?? '',
+                surahName: surahName,
+                ayahNumber: ayahNumber,
+              ),
+            );
+          },
+          icon: Icon(Icons.image_rounded, color: colors.textMuted),
+          tooltip: 'مشاركة الآية كصورة',
+        ),
+        IconButton(
+          onPressed: () {
+            unawaited(
               showModalBottomSheet<void>(
                 context: context,
                 builder: (sheetContext) {

@@ -14,6 +14,7 @@ import 'package:moshaf_app/features/bookmarks/data/bookmark_meta_store.dart';
 import 'package:moshaf_app/features/khatma/presentation/views/khatma_view.dart';
 import 'package:moshaf_app/features/offline/data/offline_audio_service.dart';
 import 'package:moshaf_app/features/quick_navigation/presentation/views/quick_navigation_view.dart';
+import 'package:moshaf_app/features/share_ayah/presentation/widgets/share_ayah_image.dart';
 import 'package:moshaf_app/features/stats/presentation/views/stats_view.dart';
 import 'package:moshaf_app/features/quran_search/presentation/views/quran_search_view.dart';
 import 'package:moshaf_app/features/tafsir/presentation/widgets/tafsir_sheet.dart';
