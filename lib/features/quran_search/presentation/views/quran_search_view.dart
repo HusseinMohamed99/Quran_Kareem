@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
 import 'package:moshaf_app/design/design.dart';
+import 'package:moshaf_app/shared/cubit/cubit/main_state.dart';
 import 'package:moshaf_app/shared/quran_search.dart';
 
 /// Full-Quran ayah text search. Tapping a result opens that surah at the ayah
@@ -66,7 +67,7 @@ class _QuranSearchViewState extends State<QuranSearchView> {
         if (!loaded) {
           if (state is GetQuranError) {
             return ErrorState(
-              subtitle: 'تعذّر تحميل المصحف للبحث',
+              message: 'تعذّر تحميل المصحف للبحث',
               onRetry: () => unawaited(cubit.getQuran()),
             );
           }
