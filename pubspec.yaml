@@ -20,12 +20,14 @@ dependencies:
     sdk: flutter
   flutter_screenutil: ^5.6.0
   flutter_svg: ^2.0.10+1
+  home_widget: ^0.7.0
   package_info_plus: ^8.0.3
   path_provider: ^2.1.5
   sentry_flutter: ^10.7.0
   share_plus: ^11.0.0
   shared_preferences: ^2.3.0
   shimmer: ^3.0.0
+  speech_to_text: ^7.0.0
   url_launcher: ^6.3.1
   video_player: ^2.7.2
 dev_dependencies:
