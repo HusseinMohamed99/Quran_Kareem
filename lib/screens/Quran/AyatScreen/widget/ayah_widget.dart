@@ -37,6 +37,14 @@ class _AyahWidgetState extends State<AyahWidget> {
     final ayahNumber = ayah?.numberInSurah ?? (widget.index + 1);
     final surahName = surah?.name ?? '';
     final isBookmarked = mainCubit.isBookmarked(surahNumber, ayahNumber);
+    final meta = mainCubit.metaFor(surahNumber, ayahNumber);
+    const bookmarkColors = <Color>[
+      Color(0xFFD4A94E),
+      Color(0xFF1E7A5A),
+      Color(0xFF3B82F6),
+      Color(0xFFEF4444),
+      Color(0xFF8B5CF6),
+    ];
     final isPlaying = mainCubit.isAyahPlaying(surahNumber, ayahNumber);
 
     return AyahCard(
@@ -44,6 +52,10 @@ class _AyahWidgetState extends State<AyahWidget> {
       text: ayah?.text ?? '',
       fontSize: widget.quranTextSize,
       hideText: widget.hideText && !_revealed,
+      accentColor: isBookmarked && meta != null
+          ? bookmarkColors[meta.colorIndex % bookmarkColors.length]
+          : null,
+      note: meta?.note,
       onTextTap: () => setState(() => _revealed = !_revealed),
       isPlaying: isPlaying,
       onPlayTap: () {
@@ -93,6 +105,100 @@ class _AyahWidgetState extends State<AyahWidget> {
             color: isBookmarked ? colors.gold : colors.textMuted,
           ),
           tooltip: isBookmarked ? 'إزالة العلامة' : 'حفظ علامة',
+        ),
+        IconButton(
+          onPressed: () {
+            unawaited(
+              showModalBottomSheet<void>(
+                context: context,
+                builder: (sheetContext) {
+                  final controller =
+                      TextEditingController(text: meta?.note ?? '');
+                  var selected = meta?.colorIndex ?? 0;
+                  return StatefulBuilder(
+                    builder: (context, setSheetState) => Padding(
+                      padding: const EdgeInsets.all(MushafSpacing.md),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'لون العلامة وملاحظة',
+                            style: MushafTypography.title(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: MushafSpacing.md),
+                          Row(
+                            children: [
+                              for (var i = 0;
+                                  i < bookmarkColors.length;
+                                  i++)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: MushafSpacing.sm,
+                                  ),
+                                  child: InkWell(
+                                    onTap: () =>
+                                        setSheetState(() => selected = i),
+                                    child: CircleAvatar(
+                                      backgroundColor: bookmarkColors[i],
+                                      child: selected == i
+                                          ? const Icon(
+                                              Icons.check_rounded,
+                                              color: Colors.white,
+                                            )
+                                          : null,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: MushafSpacing.md),
+                          TextField(
+                            controller: controller,
+                            maxLines: 3,
+                            decoration: const InputDecoration(
+                              labelText: 'ملاحظتي على الآية',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: MushafSpacing.md),
+                          GoldButton(
+                            label: 'حفظ',
+                            expanded: true,
+                            onPressed: () {
+                              if (!isBookmarked) {
+                                unawaited(
+                                  mainCubit.toggleBookmark(
+                                    surahNumber,
+                                    ayahNumber,
+                                  ),
+                                );
+                              }
+                              unawaited(
+                                mainCubit.setBookmarkMeta(
+                                  surahNumber,
+                                  ayahNumber,
+                                  BookmarkMeta(
+                                    colorIndex: selected,
+                                    note: controller.text.trim(),
+                                  ),
+                                ),
+                              );
+                              Navigator.of(sheetContext).pop();
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+          icon: Icon(Icons.palette_rounded, color: colors.textMuted),
+          tooltip: 'لون العلامة وملاحظة',
         ),
       ],
     );

@@ -15,6 +15,8 @@ class AyahCard extends StatelessWidget {
     this.extraActions,
     this.hideText = false,
     this.onTextTap,
+    this.accentColor,
+    this.note,
   });
 
   final int ayahNumber;
@@ -26,6 +28,8 @@ class AyahCard extends StatelessWidget {
   final List<Widget>? extraActions;
   final bool hideText;
   final VoidCallback? onTextTap;
+  final Color? accentColor;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,7 @@ class AyahCard extends StatelessWidget {
         color: colors.card,
         borderRadius: MushafRadius.borderLg,
         border: Border.all(
-          color: isPlaying ? colors.gold : colors.border,
+          color: isPlaying ? colors.gold : (accentColor ?? colors.border),
           width: isPlaying ? 1.5 : 1,
         ),
       ),
@@ -107,6 +111,15 @@ class AyahCard extends StatelessWidget {
             ),
             ),
           ),
+          if (note != null && note!.isNotEmpty) ...[
+            const SizedBox(height: MushafSpacing.sm),
+            Text(
+              'ملاحظتي: $note',
+              style: MushafTypography.caption(
+                color: accentColor ?? colors.gold,
+              ),
+            ),
+          ],
         ],
       ),
     );
