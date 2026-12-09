@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:moshaf_app/design/design.dart';
+import 'package:moshaf_app/features/ayah_of_the_day/presentation/widgets/ayah_of_the_day_card.dart';
 import 'package:moshaf_app/features/khatma/presentation/views/khatma_view.dart';
 import 'package:moshaf_app/features/offline/data/offline_audio_service.dart';
 import 'package:moshaf_app/features/quran_search/presentation/views/quran_search_view.dart';

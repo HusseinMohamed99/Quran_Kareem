@@ -103,6 +103,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
                 _HomeBannerCard(),
                 const SizedBox(height: MushafSpacing.md),
+                AyahOfTheDayCard(
+                  onOpenAyah: (surahIndex, ayahNumber) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => AyatScreen(
+                          surahs: AyatModel(),
+                          number: surahIndex,
+                          initialAyahNumber: ayahNumber,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: MushafSpacing.md),
                 GoldButton(
                   label: 'ختمة القرآن وتتبع التقدم',
                   icon: Icons.track_changes_rounded,
