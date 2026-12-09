@@ -20,6 +20,38 @@ class _SurahNameWidgetState extends State<SurahNameWidget> {
   AudioPlayer? _audioPlayer;
   StreamSubscription<PlayerState>? _stateSub;
   bool isPlaying = false;
+  bool _downloaded = false;
+  bool _downloading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_checkDownloaded());
+  }
+
+  Future<void> _checkDownloaded() async {
+    final downloaded =
+        await OfflineAudioService.isDownloaded(widget.number + 1);
+    if (!mounted) return;
+    setState(() => _downloaded = downloaded);
+  }
+
+  Future<void> _toggleDownload() async {
+    if (_downloading) return;
+    if (_downloaded) {
+      await OfflineAudioService.deleteSurah(widget.number + 1);
+      if (!mounted) return;
+      setState(() => _downloaded = false);
+      return;
+    }
+    setState(() => _downloading = true);
+    final ok = await OfflineAudioService.downloadSurah(widget.number + 1);
+    if (!mounted) return;
+    setState(() {
+      _downloading = false;
+      _downloaded = ok;
+    });
+  }
 
   AudioPlayer _ensurePlayer() {
     if (_audioPlayer != null) return _audioPlayer!;
@@ -55,11 +87,15 @@ class _SurahNameWidgetState extends State<SurahNameWidget> {
       await player.pause();
     } else {
       await widget.mainCubit.stopAyahAudio();
-      await player.play(
-        UrlSource(
-          'https://listen.ourquraan.com/Mishary_Alafasy/${(widget.number + 1).toString().padLeft(3, '0')}.mp3',
-        ),
-      );
+      if (_downloaded) {
+        final file =
+            await OfflineAudioService.fileFor(widget.number + 1);
+        await player.play(DeviceFileSource(file.path));
+      } else {
+        await player.play(
+          UrlSource(OfflineAudioService.surahAudioUrl(widget.number + 1)),
+        );
+      }
     }
     if (mounted) {
       setState(() => isPlaying = !isPlaying);
@@ -76,7 +112,11 @@ class _SurahNameWidgetState extends State<SurahNameWidget> {
         ? surahList[widget.number]
         : null;
     final ayahCount = surah?.ayahs?.length;
-    final revelation = surah?.revelationType ?? '';
+    final revelation = switch (surah?.revelationType) {
+      'Meccan' => 'مكية',
+      'Medinan' => 'مدنية',
+      _ => '',
+    };
 
     return Container(
       padding: const EdgeInsets.all(MushafSpacing.md),
@@ -126,7 +166,7 @@ class _SurahNameWidgetState extends State<SurahNameWidget> {
                 Text(
                   [
                     if (revelation.isNotEmpty) revelation,
-                    if (ayahCount != null) '$ayahCount Verses',
+                    if (ayahCount != null) '$ayahCount آية',
                   ].join(' • '),
                   style: MushafTypography.caption(
                     color: Colors.white.withValues(alpha: 0.85),
@@ -170,6 +210,25 @@ class _SurahNameWidgetState extends State<SurahNameWidget> {
                         ),
                       ],
                     ),
+                  ),
+                ),
+                const SizedBox(height: MushafSpacing.sm),
+                TextButton.icon(
+                  onPressed: _downloading ? null : _toggleDownload,
+                  icon: Icon(
+                    _downloaded
+                        ? Icons.download_done_rounded
+                        : Icons.download_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                  label: Text(
+                    _downloading
+                        ? 'جاري التحميل...'
+                        : _downloaded
+                            ? 'محملة للاستماع دون إنترنت • حذف'
+                            : 'تحميل للاستماع دون إنترنت',
+                    style: MushafTypography.caption(color: Colors.white),
                   ),
                 ),
               ],
