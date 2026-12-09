@@ -144,6 +144,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 const SizedBox(height: MushafSpacing.md),
+                GoldButton(
+                  label: 'وضع المصحف بالصفحات',
+                  icon: Icons.auto_stories_rounded,
+                  expanded: true,
+                  onPressed: () {
+                    navigateTo(context, const MushafPagesView());
+                  },
+                ),
+                const SizedBox(height: MushafSpacing.md),
                 GridItemList(onReturnFromNavigation: _loadLastRead),
                 const SizedBox(height: MushafSpacing.lg),
               ],
