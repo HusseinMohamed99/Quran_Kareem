@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:moshaf_app/design/design.dart';
 import 'package:moshaf_app/features/ayah_of_the_day/presentation/widgets/ayah_of_the_day_card.dart';
 import 'package:moshaf_app/features/bookmarks/data/bookmark_meta_store.dart';

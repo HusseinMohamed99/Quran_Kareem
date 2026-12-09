@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:moshaf_app/design/design.dart';
+import 'package:moshaf_app/features/backup/data/backup_service.dart';
 import 'package:moshaf_app/features/khatma/data/khatma_store.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:moshaf_app/features/offline/data/offline_audio_service.dart';
 import 'package:moshaf_app/shared/reading/reading_store.dart';
 
@@ -60,6 +62,65 @@ class StatsView extends StatelessWidget {
                 title: 'سلسلة أيام القراءة',
                 value: khatma == null ? '٠ يوم' : '${khatma.streak} يوم',
               ),
+              GoldButton(
+                label: 'نسخ احتياطي: تصدير بياناتي',
+                icon: Icons.upload_rounded,
+                expanded: true,
+                onPressed: () async {
+                  final backup = await BackupService.exportBackup();
+                  await SharePlus.instance.share(
+                    ShareParams(text: backup),
+                  );
+                },
+              ),
+              const SizedBox(height: MushafSpacing.md),
+              GoldButton(
+                label: 'استعادة نسخة احتياطية',
+                icon: Icons.download_rounded,
+                expanded: true,
+                onPressed: () {
+                  final controller = TextEditingController();
+                  showDialog<void>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('الصق النسخة الاحتياطية'),
+                      content: TextField(
+                        controller: controller,
+                        maxLines: 5,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          child: const Text('إلغاء'),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            final ok = await BackupService.importBackup(
+                              controller.text.trim(),
+                            );
+                            if (!dialogContext.mounted) return;
+                            Navigator.of(dialogContext).pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? 'تمت الاستعادة، أعد تشغيل التطبيق'
+                                      : 'نسخة غير صالحة',
+                                ),
+                              ),
+                            );
+                          },
+                          child: const Text('استعادة'),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: MushafSpacing.md),
               _StatCard(
                 icon: Icons.download_done_rounded,
                 title: 'صوت محمل للاستماع دون إنترنت',

@@ -156,6 +156,14 @@ class _AyatScreenState extends State<AyatScreen> {
                           onSelected: (_) =>
                               unawaited(mainCubit.setPlaybackSpeed(speed)),
                         ),
+                      for (final entry in MainCubit.ayahReciters.entries)
+                        ChoiceChip(
+                          label: Text('القارئ: ${entry.value}'),
+                          selected:
+                              mainCubit.ayahReciterEdition == entry.key,
+                          onSelected: (_) =>
+                              unawaited(mainCubit.setAyahReciter(entry.key)),
+                        ),
                       for (final minutes in const [0, 15, 30, 60])
                         ChoiceChip(
                           label: Text(
@@ -243,7 +251,8 @@ class _AyatScreenState extends State<AyatScreen> {
     return BlocProvider(
       create: (context) => MainCubit()
         ..getQuran()
-        ..loadBookmarks(),
+        ..loadBookmarks()
+        ..loadAyahReciter(),
       child: consumer,
     );
   }
