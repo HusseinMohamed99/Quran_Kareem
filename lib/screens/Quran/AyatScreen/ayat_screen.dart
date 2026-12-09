@@ -26,6 +26,8 @@ class _AyatScreenState extends State<AyatScreen> {
       GlobalKey<_SurahNameWidgetState>();
   String _query = '';
   bool _hifzMode = false;
+  bool _nightMode = false;
+  double _nightDim = 0.45;
 
   @override
   void initState() {
@@ -55,7 +57,8 @@ class _AyatScreenState extends State<AyatScreen> {
   Widget _buildScaffold(BuildContext context, MainState state) {
     final mainCubit = MainCubit.get(context);
     final colors = context.mushafColors;
-    final quranTextSize = _resolveQuranTextSize(context);
+    final quranTextSize =
+        _resolveQuranTextSize(context) + (_nightMode ? 4 : 0);
     final hasLoadedQuran = mainCubit.ayatModel?.data?.surah?.isNotEmpty == true;
     final effectiveSurahs =
         hasLoadedQuran ? mainCubit.ayatModel! : widget.surahs;
@@ -75,6 +78,16 @@ class _AyatScreenState extends State<AyatScreen> {
           showBack: true,
           actions: [
             IconButton(
+              icon: Icon(
+                _nightMode
+                    ? Icons.nightlight_round
+                    : Icons.nightlight_outlined,
+                color: colors.gold,
+              ),
+              tooltip: 'القراءة الليلية',
+              onPressed: () => setState(() => _nightMode = !_nightMode),
+            ),
+            IconButton(
               icon: Icon(Icons.share_rounded, color: colors.gold),
               tooltip: 'مشاركة السورة',
               onPressed: () async {
@@ -85,7 +98,9 @@ class _AyatScreenState extends State<AyatScreen> {
             ),
           ],
         ),
-        body: Padding(
+        body: Stack(
+          children: [
+            Padding(
           padding: const EdgeInsets.symmetric(horizontal: MushafSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,6 +156,26 @@ class _AyatScreenState extends State<AyatScreen> {
                     ),
                   ],
                 ),
+                if (_nightMode) ...[
+                  const SizedBox(height: MushafSpacing.sm),
+                  Row(
+                    children: [
+                      const Icon(Icons.brightness_low_rounded),
+                      Expanded(
+                        child: Slider(
+                          value: _nightDim,
+                          min: 0.1,
+                          max: 0.8,
+                          divisions: 7,
+                          label: 'تعتيم الشاشة',
+                          onChanged: (value) =>
+                              setState(() => _nightDim = value),
+                        ),
+                      ),
+                      const Icon(Icons.brightness_high_rounded),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: MushafSpacing.md),
                 Expanded(
                   child: AyatListView(
@@ -159,6 +194,16 @@ class _AyatScreenState extends State<AyatScreen> {
               ],
             ],
           ),
+            ),
+            if (_nightMode)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: Colors.black.withValues(alpha: _nightDim),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
