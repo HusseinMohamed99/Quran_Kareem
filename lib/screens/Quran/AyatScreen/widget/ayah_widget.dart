@@ -65,7 +65,7 @@ class _AyahWidgetState extends State<AyahWidget> {
           mainCubit.toggleAyahAudio(
             surahNumber: surahNumber,
             ayahNumber: ayahNumber,
-            audioUrl: ayah?.audio ?? '',
+            audioUrl: mainCubit.ayahAudioUrlFor(ayah?.audio ?? ''),
           ),
         );
       },

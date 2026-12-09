@@ -663,6 +663,46 @@ class MainCubit extends Cubit<MainState> {
     emit(AyahAudioUpdated());
   }
 
+  /// Ayah audio reciter edition (alquran.cloud identifiers, verified live).
+  static const Map<String, String> ayahReciters = {
+    'ar.alafasy': 'مشاري العفاسي',
+    'ar.husary': 'محمود خليل الحصري',
+    'ar.minshawi': 'محمد صديق المنشاوي',
+    'ar.abdulbasitmurattal': 'عبد الباسط عبد الصمد',
+    'ar.ahmedajamy': 'أحمد بن علي العجمي',
+    'ar.mahermuaiqly': 'ماهر المعيقلي',
+  };
+
+  String ayahReciterEdition = 'ar.alafasy';
+
+  Future<void> loadAyahReciter() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('ayah_reciter_edition');
+    if (saved != null && ayahReciters.containsKey(saved)) {
+      ayahReciterEdition = saved;
+    }
+  }
+
+  Future<void> setAyahReciter(String edition) async {
+    if (!ayahReciters.containsKey(edition)) return;
+    ayahReciterEdition = edition;
+    emit(AyahAudioUpdated());
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('ayah_reciter_edition', edition);
+  }
+
+  /// Rewrites the default Alafasy ayah audio URL to the chosen reciter.
+  String ayahAudioUrlFor(String defaultUrl) {
+    if (ayahReciterEdition == 'ar.alafasy' || defaultUrl.isEmpty) {
+      return defaultUrl;
+    }
+    final bitrate = ayahReciterEdition == 'ar.abdulbasitmurattal' ? 192 : 128;
+    return defaultUrl.replaceFirst(
+      RegExp(r'/audio/\d+/ar\.alafasy/'),
+      '/audio/$bitrate/$ayahReciterEdition/',
+    );
+  }
+
   /// Listening speed for ayah audio (0.75x - 1.5x).
   double playbackSpeed = 1;
 
