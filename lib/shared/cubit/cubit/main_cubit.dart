@@ -647,6 +647,35 @@ class MainCubit extends Cubit<MainState> {
     emit(AyahAudioUpdated());
   }
 
+  /// Listening speed for ayah audio (0.75x - 1.5x).
+  double playbackSpeed = 1;
+
+  Future<void> setPlaybackSpeed(double speed) async {
+    playbackSpeed = speed.clamp(0.5, 2);
+    await _ayahPlayer?.setPlaybackRate(playbackSpeed);
+    emit(AyahAudioUpdated());
+  }
+
+  /// Sleep timer: stops all audio after the chosen minutes (0 = off).
+  int sleepTimerMinutes = 0;
+  Timer? _sleepTimer;
+
+  void setSleepTimer(int minutes) {
+    sleepTimerMinutes = minutes;
+    _sleepTimer?.cancel();
+    if (minutes > 0) {
+      _sleepTimer = Timer(Duration(minutes: minutes), () {
+        sleepTimerMinutes = 0;
+        unawaited(stopAyahAudio());
+        unawaited(stopRadioAudio());
+        unawaited(stopTafasirAudio());
+        unawaited(stopReciterAudio());
+        if (!isClosed) emit(AyahAudioUpdated());
+      });
+    }
+    emit(AyahAudioUpdated());
+  }
+
   AudioPlayer _ensureAyahPlayer() {
     if (_ayahPlayer != null) {
       _ayahCompleteSub ??= _ayahPlayer!.onPlayerComplete.listen((_) {
@@ -724,6 +753,7 @@ class MainCubit extends Cubit<MainState> {
     _ayahRepeatsLeft = ayahRepeatCount;
     if (!isClosed) emit(AyahAudioUpdated());
     await player.play(UrlSource(audioUrl));
+    await player.setPlaybackRate(playbackSpeed);
     _handler?.updateSession(
       item: MediaItem(
         id: audioUrl,

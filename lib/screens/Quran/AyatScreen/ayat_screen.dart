@@ -156,6 +156,29 @@ class _AyatScreenState extends State<AyatScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: MushafSpacing.sm),
+                Wrap(
+                  spacing: MushafSpacing.sm,
+                  children: [
+                    for (final speed in const [0.75, 1.0, 1.25, 1.5])
+                      ChoiceChip(
+                        label: Text('سرعة ×$speed'),
+                        selected: mainCubit.playbackSpeed == speed,
+                        onSelected: (_) =>
+                            unawaited(mainCubit.setPlaybackSpeed(speed)),
+                      ),
+                    for (final minutes in const [0, 15, 30, 60])
+                      ChoiceChip(
+                        label: Text(
+                          minutes == 0
+                              ? 'مؤقت النوم: إيقاف'
+                              : 'نوم بعد $minutes دقيقة',
+                        ),
+                        selected: mainCubit.sleepTimerMinutes == minutes,
+                        onSelected: (_) => mainCubit.setSleepTimer(minutes),
+                      ),
+                  ],
+                ),
                 if (_nightMode) ...[
                   const SizedBox(height: MushafSpacing.sm),
                   Row(
