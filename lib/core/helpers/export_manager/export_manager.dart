@@ -13,6 +13,7 @@ import 'package:moshaf_app/design/design.dart';
 import 'package:moshaf_app/features/ayah_of_the_day/presentation/widgets/ayah_of_the_day_card.dart';
 import 'package:moshaf_app/features/bookmarks/data/bookmark_meta_store.dart';
 import 'package:moshaf_app/features/khatma/presentation/views/khatma_view.dart';
+import 'package:moshaf_app/features/mushaf/presentation/views/mushaf_pages_view.dart';
 import 'package:moshaf_app/features/offline/data/offline_audio_service.dart';
 import 'package:moshaf_app/features/quick_navigation/presentation/views/quick_navigation_view.dart';
 import 'package:moshaf_app/features/share_ayah/presentation/widgets/share_ayah_image.dart';
