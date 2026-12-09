@@ -236,7 +236,7 @@ void main() {
 
       expect(find.byType(QuranAppBar), findsOneWidget);
       expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
-      expect(find.text('Continue reading'), findsNothing);
+      expect(find.text('متابعة القراءة'), findsNothing);
       expect(find.text('Quran'), findsOneWidget);
       expect(find.text('Reciters'), findsOneWidget);
     });
@@ -253,7 +253,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Continue reading'), findsOneWidget);
+      expect(find.text('متابعة القراءة'), findsOneWidget);
       expect(find.text('سورة البقرة'), findsOneWidget);
       expect(find.text('Continue from Ayah 255'), findsOneWidget);
     });

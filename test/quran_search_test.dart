@@ -97,4 +97,34 @@ void main() {
       expect(searchAyahs(null, 'الله'), isEmpty);
     });
   });
+  group('searchWholeQuran', () {
+    final model = AyatModel(
+      data: Data(
+        surah: [
+          Surahs(number: 1, name: 'الفاتحة', ayahs: [
+            Ayahs(number: 1, numberInSurah: 1, text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'),
+            Ayahs(number: 2, numberInSurah: 2, text: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ'),
+          ]),
+          Surahs(number: 112, name: 'الإخلاص', ayahs: [
+            Ayahs(number: 6222, numberInSurah: 1, text: 'قُلْ هُوَ اللَّهُ أَحَدٌ'),
+          ]),
+        ],
+      ),
+    );
+
+    test('finds ayahs across surahs without diacritics', () {
+      final results = searchWholeQuran(model, 'الرحمن');
+      expect(results.length, 1);
+      expect(results.first.surahName, 'الفاتحة');
+      expect(results.first.ayah.numberInSurah, 1);
+      expect(searchWholeQuran(model, 'الله احد').first.surahNumber, 112);
+    });
+
+    test('short or empty query returns nothing', () {
+      expect(searchWholeQuran(model, ''), isEmpty);
+      expect(searchWholeQuran(model, 'ا'), isEmpty);
+      expect(searchWholeQuran(null, 'الرحمن'), isEmpty);
+    });
+  });
+
 }
