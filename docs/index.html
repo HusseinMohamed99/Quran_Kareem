@@ -86,6 +86,10 @@ img{max-width:100%}
   table{font-size:14px}
   td{padding:11px 8px;overflow-wrap:anywhere}
 }
+
+/* audit fix: uniform screenshots + no horizontal scroll */
+html,body{overflow-x:clip}
+.shot img,.gal img,.phone img,.screens img,.gallery img{aspect-ratio:9/19.5;object-fit:cover;object-position:top center}
 </style>
 </head>
 <body>
