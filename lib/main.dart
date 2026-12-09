@@ -25,6 +25,7 @@ Future<void> main() async {
 
   // Initialize Dio helper, Bloc observer, background audio, and settings
   DioHelper.init();
+  await MainCubit.loadTextEdition();
   Bloc.observer = MyBlocObserver();
   await QuranAudioHandler.init();
   final initialThemeMode = await SettingsStore.loadThemeMode();
