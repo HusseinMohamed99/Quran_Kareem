@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
 import 'package:moshaf_app/design/mushaf_theme.dart';
@@ -112,10 +113,21 @@ class QuranKareemApp extends StatelessWidget {
           builder: (context, child) {
             return MaterialApp(
               debugShowCheckedModeBanner: false,
-              title: 'QURAN KAREEM',
+              title: 'قرآن كريم',
               theme: MushafTheme.light,
               darkTheme: MushafTheme.dark,
               themeMode: settingsState.themeMode,
+              locale: const Locale('ar', 'EG'),
+              supportedLocales: const [Locale('ar', 'EG')],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              builder: (context, child) => Directionality(
+                textDirection: TextDirection.rtl,
+                child: child ?? const SizedBox.shrink(),
+              ),
               home: const LayoutPage(),
             );
           },

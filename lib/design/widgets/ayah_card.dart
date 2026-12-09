@@ -74,7 +74,7 @@ class AyahCard extends StatelessWidget {
                           : Icons.play_arrow_rounded,
                       color: colors.gold,
                     ),
-                    tooltip: isPlaying ? 'Pause' : 'Play',
+                    tooltip: isPlaying ? 'إيقاف مؤقت' : 'تشغيل',
                   ),
                 if (onShareTap != null)
                   IconButton(
@@ -83,7 +83,7 @@ class AyahCard extends StatelessWidget {
                       Icons.share_rounded,
                       color: colors.textMuted,
                     ),
-                    tooltip: 'Share',
+                    tooltip: 'مشاركة',
                   ),
                 if (extraActions != null) ...extraActions!,
               ],

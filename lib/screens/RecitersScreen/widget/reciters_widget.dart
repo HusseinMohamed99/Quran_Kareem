@@ -93,7 +93,7 @@ class RecitersWidget extends StatelessWidget {
                   Icons.share_rounded,
                   color: colors.textMuted,
                 ),
-                tooltip: 'Share reciter',
+                tooltip: 'مشاركة القارئ',
                 onPressed: () async {
                   await SharePlus.instance.share(
                     ShareParams(

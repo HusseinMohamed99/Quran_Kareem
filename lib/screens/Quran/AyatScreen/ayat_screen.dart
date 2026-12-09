@@ -75,7 +75,7 @@ class _AyatScreenState extends State<AyatScreen> {
           actions: [
             IconButton(
               icon: Icon(Icons.share_rounded, color: colors.gold),
-              tooltip: 'Share surah',
+              tooltip: 'مشاركة السورة',
               onPressed: () async {
                 await SharePlus.instance.share(
                   ShareParams(text: ShareTexts.formatSurah(surahTitle)),

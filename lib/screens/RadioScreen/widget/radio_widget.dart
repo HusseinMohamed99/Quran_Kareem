@@ -56,7 +56,7 @@ class RadioWidget extends StatelessWidget {
                   color: hasPrev ? colors.gold : colors.textMuted,
                   size: 30,
                 ),
-                tooltip: 'Previous station',
+                tooltip: 'المحطة السابقة',
               ),
               const SizedBox(width: MushafSpacing.md),
               IconButton(
@@ -83,7 +83,7 @@ class RadioWidget extends StatelessWidget {
                   color: hasNext ? colors.gold : colors.textMuted,
                   size: 30,
                 ),
-                tooltip: 'Next station',
+                tooltip: 'المحطة التالية',
               ),
             ],
           ),

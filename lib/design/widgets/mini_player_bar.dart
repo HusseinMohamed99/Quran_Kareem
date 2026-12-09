@@ -94,14 +94,14 @@ class MiniPlayerBar extends StatelessWidget {
                           ? Icons.pause_rounded
                           : Icons.play_arrow_rounded,
                     ),
-                    tooltip: isPlaying ? 'Pause' : 'Play',
+                    tooltip: isPlaying ? 'إيقاف مؤقت' : 'تشغيل',
                   ),
                   if (onClose != null) ...[
                     const SizedBox(width: MushafSpacing.sm),
                     IconButton(
                       onPressed: onClose,
                       icon: Icon(Icons.close_rounded, color: colors.textMuted),
-                      tooltip: 'Close',
+                      tooltip: 'إغلاق',
                     ),
                   ],
                 ],

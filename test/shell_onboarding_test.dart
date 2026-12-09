@@ -135,7 +135,7 @@ void main() {
       expect(find.text('Skip'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
       expect(find.text('Get Started'), findsNothing);
-      expect(find.text('القرآن الكريم • Quran Kareem'), findsOneWidget);
+      expect(find.text('القرآن الكريم'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();

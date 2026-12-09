@@ -71,7 +71,7 @@ class VideosDetailsWidget extends StatelessWidget {
               IconButton(
                 onPressed: onShare,
                 icon: Icon(Icons.share_rounded, color: colors.textMuted),
-                tooltip: 'Share',
+                tooltip: 'مشاركة',
               ),
             ],
           ),

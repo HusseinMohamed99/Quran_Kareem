@@ -25,7 +25,7 @@ class RadioScreen extends StatelessWidget {
             if (current != null)
               IconButton(
                 icon: Icon(Icons.share_rounded, color: colors.gold),
-                tooltip: 'Share station',
+                tooltip: 'مشاركة المحطة',
                 onPressed: () async {
                   await SharePlus.instance.share(
                     ShareParams(
