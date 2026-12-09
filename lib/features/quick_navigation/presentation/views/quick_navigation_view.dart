@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
 import 'package:moshaf_app/design/design.dart';
 import 'package:moshaf_app/features/quick_navigation/data/juz_starts.dart';
+import 'package:moshaf_app/model/ayat_model.dart';
 import 'package:moshaf_app/shared/reading/reading_store.dart';
 
 /// Jump straight to a juz, or to a surah + ayah by number.
