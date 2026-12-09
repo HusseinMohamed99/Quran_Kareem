@@ -57,6 +57,28 @@ class _HomeScreenState extends State<HomeScreen> {
           showBack: false,
           actions: [
             IconButton(
+              icon: Icon(Icons.search_rounded, color: colors.gold),
+              tooltip: 'البحث في القرآن',
+              onPressed: () {
+                navigateTo(
+                  context,
+                  QuranSearchView(
+                    onOpenAyah: (surahIndex, ayahNumber) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => AyatScreen(
+                            surahs: AyatModel(),
+                            number: surahIndex,
+                            initialAyahNumber: ayahNumber,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+            IconButton(
               icon: Icon(Icons.settings_outlined, color: colors.gold),
               tooltip: 'الإعدادات',
               onPressed: () {
@@ -136,7 +158,7 @@ class _ContinueReadingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Continue reading',
+                      'متابعة القراءة',
                       style: MushafTypography.caption(color: colors.gold),
                     ),
                     const SizedBox(height: 2),

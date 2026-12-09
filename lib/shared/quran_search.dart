@@ -95,3 +95,52 @@ List<Ayahs> searchAyahs(List<Ayahs>? ayahs, String query) {
       )
       .toList();
 }
+
+/// One match from searching the whole Quran text.
+class AyahSearchResult {
+  const AyahSearchResult({
+    required this.surahIndex,
+    required this.surahNumber,
+    required this.surahName,
+    required this.ayah,
+  });
+
+  final int surahIndex;
+  final int surahNumber;
+  final String surahName;
+  final Ayahs ayah;
+}
+
+/// Searches every ayah in the whole Quran for [query] (diacritic-insensitive,
+/// Arabic normalization shared with the surah/ayah filters). Queries shorter
+/// than two characters return nothing, so the UI can prompt for more input.
+/// Results are capped at [limit] to keep the list responsive.
+List<AyahSearchResult> searchWholeQuran(
+  AyatModel? model,
+  String query, {
+  int limit = 100,
+}) {
+  final surahs = model?.data?.surah;
+  final normalizedQuery = _normalizeArabic(query.trim());
+  if (surahs == null || normalizedQuery.length < 2) {
+    return const <AyahSearchResult>[];
+  }
+  final results = <AyahSearchResult>[];
+  for (var i = 0; i < surahs.length && results.length < limit; i++) {
+    final surah = surahs[i];
+    for (final ayah in surah.ayahs ?? const <Ayahs>[]) {
+      if (_normalizeArabic(ayah.text ?? '').contains(normalizedQuery)) {
+        results.add(
+          AyahSearchResult(
+            surahIndex: i,
+            surahNumber: surah.number ?? i + 1,
+            surahName: surah.name ?? '',
+            ayah: ayah,
+          ),
+        );
+        if (results.length >= limit) break;
+      }
+    }
+  }
+  return results;
+}
