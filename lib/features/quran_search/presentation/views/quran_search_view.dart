@@ -51,7 +51,7 @@ class _QuranSearchViewState extends State<QuranSearchView> {
     }
     setState(() => _listening = true);
     await _speech.listen(
-      localeId: 'ar_EG',
+      listenOptions: SpeechListenOptions(localeId: 'ar_EG'),
       onResult: (result) {
         if (!mounted) return;
         setState(() {
