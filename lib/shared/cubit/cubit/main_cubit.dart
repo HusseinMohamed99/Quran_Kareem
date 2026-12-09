@@ -64,6 +64,33 @@ class MainCubit extends Cubit<MainState> {
   @visibleForTesting
   static AyatModel? cachedQuranFor(String url) => _quranCache[url];
 
+  /// Quran text edition (riwaya/script). Warsh/Qalun text is not offered
+  /// by the verified source, so only real editions are listed.
+  static const Map<String, String> textEditions = {
+    'ar.alafasy': 'حفص عن عاصم',
+    'quran-uthmani': 'الرسم العثماني',
+    'quran-simple': 'رسم إملائي مبسط',
+  };
+
+  static String textEdition = 'ar.alafasy';
+
+  static Future<void> loadTextEdition() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('quran_text_edition');
+    if (saved != null && textEditions.containsKey(saved)) {
+      textEdition = saved;
+    }
+  }
+
+  Future<void> setTextEdition(String edition) async {
+    if (!textEditions.containsKey(edition)) return;
+    textEdition = edition;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('quran_text_edition', edition);
+    ayatModel = null;
+    await getQuran();
+  }
+
   AyatModel? ayatModel;
   Future<void> getQuran({
     String url = quranTextUrl,
@@ -85,6 +112,22 @@ class MainCubit extends Cubit<MainState> {
       final model = fetcher != null
           ? await fetcher(url)
           : AyatModel.fromJson((await DioHelper.getData(url: url)).data);
+      if (textEdition != 'ar.alafasy' && fetcher == null) {
+        try {
+          final editionUrl =
+              'https://api.alquran.cloud/v1/quran/$textEdition';
+          var editionModel = _quranCache[editionUrl];
+          if (editionModel == null) {
+            editionModel = AyatModel.fromJson(
+              (await DioHelper.getData(url: editionUrl)).data,
+            );
+            _quranCache[editionUrl] = editionModel;
+          }
+          _overlayText(model, editionModel);
+        } catch (_) {
+          // Keep the default text if the edition fetch fails.
+        }
+      }
       if (model.data?.surah?.isNotEmpty == true) {
         _quranCache[url] = model;
       }
@@ -92,6 +135,21 @@ class MainCubit extends Cubit<MainState> {
       emit(GetQuranSuccess());
     } catch (error) {
       emit(GetQuranError(error.toString()));
+    }
+  }
+
+  static void _overlayText(AyatModel base, AyatModel edition) {
+    final baseSurahs = base.data?.surah ?? const [];
+    final editionSurahs = edition.data?.surah ?? const [];
+    for (var i = 0; i < baseSurahs.length && i < editionSurahs.length; i++) {
+      final baseAyahs = baseSurahs[i].ayahs ?? const [];
+      final editionAyahs = editionSurahs[i].ayahs ?? const [];
+      for (var j = 0; j < baseAyahs.length && j < editionAyahs.length; j++) {
+        final text = editionAyahs[j].text;
+        if (text != null && text.isNotEmpty) {
+          baseAyahs[j].text = text;
+        }
+      }
     }
   }
 
