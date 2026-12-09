@@ -10,6 +10,7 @@ class AyatListView extends StatefulWidget {
     this.quranTextSize = SettingsStore.defaultQuranTextSize,
     this.initialAyahNumber,
     this.onBeforeAyahPlay,
+    this.hideText = false,
   });
 
   final MainCubit mainCubit;
@@ -19,6 +20,7 @@ class AyatListView extends StatefulWidget {
   final double quranTextSize;
   final int? initialAyahNumber;
   final VoidCallback? onBeforeAyahPlay;
+  final bool hideText;
 
   @override
   State<AyatListView> createState() => _AyatListViewState();
@@ -93,6 +95,7 @@ class _AyatListViewState extends State<AyatListView> {
           number: widget.number,
           quranTextSize: widget.quranTextSize,
           onBeforePlay: widget.onBeforeAyahPlay,
+          hideText: widget.hideText,
         );
       },
       itemCount: indices.length,

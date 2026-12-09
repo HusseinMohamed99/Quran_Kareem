@@ -13,6 +13,8 @@ class AyahCard extends StatelessWidget {
     this.onPlayTap,
     this.onShareTap,
     this.extraActions,
+    this.hideText = false,
+    this.onTextTap,
   });
 
   final int ayahNumber;
@@ -22,6 +24,8 @@ class AyahCard extends StatelessWidget {
   final VoidCallback? onPlayTap;
   final VoidCallback? onShareTap;
   final List<Widget>? extraActions;
+  final bool hideText;
+  final VoidCallback? onTextTap;
 
   @override
   Widget build(BuildContext context) {
@@ -90,14 +94,17 @@ class AyahCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: MushafSpacing.md),
-          Text(
-            text,
+          GestureDetector(
+            onTap: onTextTap,
+            child: Text(
+            hideText ? '﴿ ••• ﴾ اضغط لإظهار الآية' : text,
             textAlign: TextAlign.right,
             textDirection: TextDirection.rtl,
             style: MushafTypography.quran(
               color: colors.textPrimary,
               fontSize: fontSize,
               height: 1.9,
+            ),
             ),
           ),
         ],

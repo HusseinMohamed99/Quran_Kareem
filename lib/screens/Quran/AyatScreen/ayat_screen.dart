@@ -25,6 +25,7 @@ class _AyatScreenState extends State<AyatScreen> {
   final GlobalKey<_SurahNameWidgetState> _headerKey =
       GlobalKey<_SurahNameWidgetState>();
   String _query = '';
+  bool _hifzMode = false;
 
   @override
   void initState() {
@@ -115,6 +116,32 @@ class _AyatScreenState extends State<AyatScreen> {
                   onClear: () => setState(() => _query = ''),
                 ),
                 const SizedBox(height: MushafSpacing.md),
+                Row(
+                  children: [
+                    FilterChip(
+                      label: const Text('وضع الحفظ: إخفاء النص'),
+                      selected: _hifzMode,
+                      onSelected: (value) =>
+                          setState(() => _hifzMode = value),
+                    ),
+                    const SizedBox(width: MushafSpacing.sm),
+                    Expanded(
+                      child: Wrap(
+                        spacing: MushafSpacing.sm,
+                        children: [
+                          for (final count in const [1, 3, 5, 10])
+                            ChoiceChip(
+                              label: Text('تكرار ×$count'),
+                              selected: mainCubit.ayahRepeatCount == count,
+                              onSelected: (_) =>
+                                  mainCubit.setAyahRepeatCount(count),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: MushafSpacing.md),
                 Expanded(
                   child: AyatListView(
                     mainCubit: mainCubit,
@@ -123,6 +150,7 @@ class _AyatScreenState extends State<AyatScreen> {
                     query: _query,
                     quranTextSize: quranTextSize,
                     initialAyahNumber: widget.initialAyahNumber,
+                    hideText: _hifzMode,
                     onBeforeAyahPlay: () {
                       unawaited(_headerKey.currentState?.stopPlayback());
                     },
