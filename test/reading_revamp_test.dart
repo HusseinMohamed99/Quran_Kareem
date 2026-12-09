@@ -218,8 +218,10 @@ void main() {
       expect(player.events, [
         'stop',
         'play:https://example.com/1.mp3',
+        'rate:1.0',
         'stop',
         'play:https://example.com/2.mp3',
+        'rate:1.0',
       ]);
 
       await cubit.toggleAyahAudio(

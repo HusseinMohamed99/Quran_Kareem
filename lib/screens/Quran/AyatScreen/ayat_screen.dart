@@ -158,7 +158,7 @@ class _AyatScreenState extends State<AyatScreen> {
                 ),
                 const SizedBox(height: MushafSpacing.sm),
                 SizedBox(
-                  height: 44,
+                  height: 38,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
