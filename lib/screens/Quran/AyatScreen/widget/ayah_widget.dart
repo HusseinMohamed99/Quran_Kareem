@@ -56,6 +56,21 @@ class AyahWidget extends StatelessWidget {
       extraActions: [
         IconButton(
           onPressed: () {
+            unawaited(
+              showTafsirSheet(
+                context,
+                surahNumber: surahNumber,
+                ayahNumber: ayahNumber,
+                surahName: surahName,
+                ayahText: ayah?.text ?? '',
+              ),
+            );
+          },
+          icon: Icon(Icons.menu_book_rounded, color: colors.textMuted),
+          tooltip: 'التفسير',
+        ),
+        IconButton(
+          onPressed: () {
             unawaited(ReadingStore.saveLastRead(surahNumber, ayahNumber));
             unawaited(mainCubit.toggleBookmark(surahNumber, ayahNumber));
           },
@@ -65,7 +80,7 @@ class AyahWidget extends StatelessWidget {
                 : Icons.bookmark_border_rounded,
             color: isBookmarked ? colors.gold : colors.textMuted,
           ),
-          tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark',
+          tooltip: isBookmarked ? 'إزالة العلامة' : 'حفظ علامة',
         ),
       ],
     );
