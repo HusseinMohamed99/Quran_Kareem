@@ -38,6 +38,11 @@ class _FakeAudioPlayer implements AudioPlayer {
   }
 
   @override
+  Future<void> setPlaybackRate(double playbackRate) async {
+    events.add('rate:$playbackRate');
+  }
+
+  @override
   Future<void> dispose() async {
     events.add('dispose');
     await _completeController.close();

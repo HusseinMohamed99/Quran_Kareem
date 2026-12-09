@@ -157,9 +157,11 @@ class _AyatScreenState extends State<AyatScreen> {
                   ],
                 ),
                 const SizedBox(height: MushafSpacing.sm),
-                Wrap(
-                  spacing: MushafSpacing.sm,
-                  children: [
+                SizedBox(
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
                     for (final speed in const [0.75, 1.0, 1.25, 1.5])
                       ChoiceChip(
                         label: Text('سرعة ×$speed'),
@@ -177,7 +179,12 @@ class _AyatScreenState extends State<AyatScreen> {
                         selected: mainCubit.sleepTimerMinutes == minutes,
                         onSelected: (_) => mainCubit.setSleepTimer(minutes),
                       ),
-                  ],
+                    ]
+                        .expand(
+                          (chip) => [chip, const SizedBox(width: 8)],
+                        )
+                        .toList(),
+                  ),
                 ),
                 if (_nightMode) ...[
                   const SizedBox(height: MushafSpacing.sm),
