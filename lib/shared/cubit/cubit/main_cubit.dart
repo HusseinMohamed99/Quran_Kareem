@@ -608,7 +608,23 @@ class MainCubit extends Cubit<MainState> {
   // --- Ayah bookmarks, persisted with shared_preferences ---
   final Set<String> bookmarkedAyahKeys = <String>{};
 
+  Map<String, BookmarkMeta> bookmarkMeta = {};
+
+  BookmarkMeta? metaFor(int surahNumber, int ayahNumber) =>
+      bookmarkMeta[ReadingStore.formatKey(surahNumber, ayahNumber)];
+
+  Future<void> setBookmarkMeta(
+    int surahNumber,
+    int ayahNumber,
+    BookmarkMeta meta,
+  ) async {
+    bookmarkMeta[ReadingStore.formatKey(surahNumber, ayahNumber)] = meta;
+    emit(AyahBookmarkUpdated());
+    await BookmarkMetaStore.save(bookmarkMeta);
+  }
+
   Future<void> loadBookmarks() async {
+    bookmarkMeta = await BookmarkMetaStore.load();
     final keys = await ReadingStore.loadBookmarks();
     if (isClosed) return;
     bookmarkedAyahKeys
