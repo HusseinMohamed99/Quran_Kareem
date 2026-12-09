@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
 import 'package:moshaf_app/design/design.dart';
-import 'package:moshaf_app/features/khatma/data/khatma_store.dart';
-import 'package:moshaf_app/features/offline/data/offline_audio_service.dart';
 
 /// Reading stats from data the app already stores locally.
 class StatsView extends StatelessWidget {
