@@ -10,6 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:moshaf_app/design/design.dart';
 import 'package:moshaf_app/features/quran_search/presentation/views/quran_search_view.dart';
+import 'package:moshaf_app/features/tafsir/presentation/widgets/tafsir_sheet.dart';
 import 'package:moshaf_app/image_assets.dart';
 import 'package:moshaf_app/model/ayat_model.dart';
 import 'package:moshaf_app/model/radio_model.dart';
