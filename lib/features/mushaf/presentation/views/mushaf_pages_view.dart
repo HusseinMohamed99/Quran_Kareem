@@ -5,6 +5,7 @@ import 'package:moshaf_app/core/helpers/export_manager/export_manager.dart';
 import 'package:moshaf_app/design/design.dart';
 import 'package:moshaf_app/model/ayat_model.dart';
 import 'package:moshaf_app/shared/cubit/cubit/main_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Mushaf page mode: swipe through the 604 Madani mushaf pages,
 /// continuous ayah text with page and juz headers.
@@ -26,12 +27,27 @@ class _MushafPagesViewState extends State<MushafPagesView> {
     super.initState();
     _currentPage = widget.initialPage.clamp(1, 604);
     _controller = PageController(initialPage: _currentPage - 1);
+    _restoreLastPage();
   }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _restoreLastPage() async {
+    if (widget.initialPage != 1) return;
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getInt('mushaf_last_page');
+    if (saved != null && saved > 1 && saved <= 604 && mounted) {
+      _controller.jumpToPage(saved - 1);
+    }
+  }
+
+  Future<void> _saveLastPage(int page) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('mushaf_last_page', page);
   }
 
   Map<int, List<(String, Ayahs)>> _groupByPage(AyatModel model) {
@@ -118,8 +134,10 @@ class _MushafPagesViewState extends State<MushafPagesView> {
               controller: _controller,
               reverse: true,
               itemCount: 604,
-              onPageChanged: (index) =>
-                  setState(() => _currentPage = index + 1),
+              onPageChanged: (index) {
+                setState(() => _currentPage = index + 1);
+                _saveLastPage(index + 1);
+              },
               itemBuilder: (context, index) {
                 final pageNumber = index + 1;
                 final ayahs = pages[pageNumber] ?? const [];
