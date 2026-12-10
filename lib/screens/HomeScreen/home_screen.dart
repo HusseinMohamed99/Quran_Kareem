@@ -117,46 +117,100 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 const SizedBox(height: MushafSpacing.md),
-                GoldButton(
-                  label: 'ختمة القرآن وتتبع التقدم',
-                  icon: Icons.track_changes_rounded,
-                  expanded: true,
-                  onPressed: () {
-                    navigateTo(context, const KhatmaView());
-                  },
-                ),
-                const SizedBox(height: MushafSpacing.md),
-                GoldButton(
-                  label: 'إحصائياتي',
-                  icon: Icons.bar_chart_rounded,
-                  expanded: true,
-                  onPressed: () {
-                    navigateTo(context, const StatsView());
-                  },
-                ),
-                const SizedBox(height: MushafSpacing.md),
-                GoldButton(
-                  label: 'التنقل السريع: جزء أو سورة وآية',
-                  icon: Icons.explore_rounded,
-                  expanded: true,
-                  onPressed: () {
-                    navigateTo(context, const QuickNavigationView());
-                  },
-                ),
-                const SizedBox(height: MushafSpacing.md),
-                GoldButton(
-                  label: 'وضع المصحف بالصفحات',
-                  icon: Icons.auto_stories_rounded,
-                  expanded: true,
-                  onPressed: () {
-                    navigateTo(context, const MushafPagesView());
-                  },
+                // Identity feature tiles: one elegant scrollable row.
+                SizedBox(
+                  height: 112,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _FeatureTile(
+                        icon: Icons.track_changes_rounded,
+                        label: 'الختمة',
+                        onTap: () => navigateTo(context, const KhatmaView()),
+                      ),
+                      _FeatureTile(
+                        icon: Icons.bar_chart_rounded,
+                        label: 'إحصائياتي',
+                        onTap: () => navigateTo(context, const StatsView()),
+                      ),
+                      _FeatureTile(
+                        icon: Icons.explore_rounded,
+                        label: 'تنقل سريع',
+                        onTap: () =>
+                            navigateTo(context, const QuickNavigationView()),
+                      ),
+                      _FeatureTile(
+                        icon: Icons.auto_stories_rounded,
+                        label: 'المصحف',
+                        onTap: () =>
+                            navigateTo(context, const MushafPagesView()),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: MushafSpacing.md),
                 GridItemList(onReturnFromNavigation: _loadLastRead),
                 const SizedBox(height: MushafSpacing.lg),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FeatureTile extends StatelessWidget {
+  const _FeatureTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.mushafColors;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: MushafSpacing.md),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: MushafRadius.borderLg,
+        child: Container(
+          width: 92,
+          padding: const EdgeInsets.all(MushafSpacing.md),
+          decoration: BoxDecoration(
+            color: colors.card,
+            borderRadius: MushafRadius.borderLg,
+            border: Border.all(color: colors.gold.withValues(alpha: 0.55)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.gold.withValues(alpha: 0.16),
+                  border: Border.all(color: colors.gold),
+                ),
+                child: Icon(icon, color: colors.gold, size: 22),
+              ),
+              const SizedBox(height: MushafSpacing.sm),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: MushafTypography.caption(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
         ),
       ),
