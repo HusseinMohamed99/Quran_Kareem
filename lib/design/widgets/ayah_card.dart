@@ -102,7 +102,8 @@ class AyahCard extends StatelessWidget {
           const SizedBox(height: MushafSpacing.md),
           GestureDetector(
             onTap: onTextTap,
-            child: Text(
+            child: SelectionArea(
+              child: Text(
             hideText ? '﴿ ••• ﴾ اضغط لإظهار الآية' : text,
             textAlign: TextAlign.right,
             textDirection: TextDirection.rtl,
@@ -111,6 +112,7 @@ class AyahCard extends StatelessWidget {
               fontSize: fontSize,
               height: 1.9,
             ),
+              ),
             ),
           ),
           if (note != null && note!.isNotEmpty) ...[
